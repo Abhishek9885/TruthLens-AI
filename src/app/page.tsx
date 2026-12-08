@@ -13,6 +13,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { InteractivePipelinePreview } from "@/components/landing/interactive-pipeline-preview";
 
 const features = [
@@ -69,11 +71,11 @@ export default function LandingPage() {
       <div className="pointer-events-none fixed -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[780px] rounded-full bg-blue-accent/15 blur-[130px] animate-pulse-glow" />
 
       {/* Navigation */}
-      <nav className="border-b border-border/50 bg-navy-950/80 backdrop-blur-xl sticky top-0 z-50">
+      <nav className="border-b border-border/50 bg-navy-950/80 backdrop-blur-xl sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex items-center justify-center h-9 w-9 rounded-xl bg-blue-accent/15 border border-blue-accent/30">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="flex items-center justify-center h-9 w-9 rounded-xl bg-blue-accent/15 border border-blue-accent/30 group-hover:scale-105 transition-transform">
                 <Shield className="h-5 w-5 text-blue-glow" />
               </div>
               <span className="text-xl font-bold text-foreground tracking-tight">
@@ -142,7 +144,7 @@ export default function LandingPage() {
             <Link href="/register">
               <Button
                 size="lg"
-                className="gap-2 px-7 h-12 bg-blue-accent hover:bg-blue-accent/90 text-white shadow-lg shadow-blue-accent/25"
+                className="gap-2 px-7 h-12 bg-blue-accent hover:bg-blue-accent/90 text-white shadow-lg shadow-blue-accent/25 hover:scale-[1.02] transition-transform"
               >
                 Launch Verification Workspace
                 <ArrowRight className="h-4 w-4" />
@@ -152,7 +154,7 @@ export default function LandingPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="px-7 h-12 border-border/70 bg-navy-900/60 hover:bg-navy-800"
+                className="px-7 h-12 border-border/70 bg-navy-900/60 hover:bg-navy-800 hover:scale-[1.02] transition-transform"
               >
                 Sign In to Dashboard
               </Button>
@@ -160,9 +162,9 @@ export default function LandingPage() {
           </div>
 
           {/* Interactive Dynamic Pipeline Showcase */}
-          <div id="simulator" className="mt-14 max-w-5xl mx-auto">
+          <ScrollReveal direction="scale" delayMs={120} className="mt-14 max-w-5xl mx-auto">
             <InteractivePipelinePreview />
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -170,15 +172,17 @@ export default function LandingPage() {
       <section className="relative border-y border-border/50 bg-navy-900/60 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {architectureHighlights.map((item) => (
-              <div key={item.label} className="text-center space-y-1.5">
-                <p className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-glow to-cyan-accent bg-clip-text text-transparent">
-                  {item.value}
-                </p>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  {item.label}
-                </p>
-              </div>
+            {architectureHighlights.map((item, idx) => (
+              <ScrollReveal key={item.label} delayMs={idx * 80} direction="up">
+                <div className="text-center space-y-1.5">
+                  <p className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-glow to-cyan-accent bg-clip-text text-transparent">
+                    {item.value}
+                  </p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">
+                    {item.label}
+                  </p>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -187,7 +191,7 @@ export default function LandingPage() {
       {/* Features Section */}
       <section id="features" className="relative py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+          <ScrollReveal className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
               Built for Transparent, Auditable Verification
             </h2>
@@ -195,23 +199,24 @@ export default function LandingPage() {
               Every stage separates extraction, evidence discovery, algorithmic
               reasoning, and final human accountability.
             </p>
-          </div>
+          </ScrollReveal>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature) => (
-              <div
-                key={feature.title}
-                className="group glass-card rounded-2xl border border-border/60 p-6 hover:border-blue-accent/40 hover:-translate-y-1 transition-all duration-300"
-              >
-                <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-blue-accent/15 border border-blue-accent/25 text-blue-glow mb-5 group-hover:scale-105 transition-transform">
-                  <feature.icon className="h-6 w-6" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {feature.description}
-                </p>
-              </div>
+            {features.map((feature, idx) => (
+              <ScrollReveal key={feature.title} delayMs={(idx % 3) * 90} direction="up">
+                <SpotlightCard
+                  className="group glass-card rounded-2xl border border-border/60 p-6 h-full hover:border-blue-accent/45"
+                >
+                  <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-blue-accent/15 border border-blue-accent/25 text-blue-glow mb-5 group-hover:scale-110 transition-transform duration-300">
+                    <feature.icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {feature.description}
+                  </p>
+                </SpotlightCard>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -223,7 +228,7 @@ export default function LandingPage() {
         className="relative py-24 border-t border-border/50 bg-navy-900/40"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+          <ScrollReveal className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
               From Raw Content to Certified Review
             </h2>
@@ -231,7 +236,7 @@ export default function LandingPage() {
               A disciplined four-stage lifecycle where AI assists investigators
               without replacing human judgment.
             </p>
-          </div>
+          </ScrollReveal>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
@@ -262,24 +267,26 @@ export default function LandingPage() {
                 description:
                   "Admins inspect evidence behind an inspection gate, record final human verdicts, and preserve audit logs.",
               },
-            ].map((item) => (
-              <div
-                key={item.step}
-                className="glass-card rounded-2xl border border-border/60 p-6 text-left hover:border-blue-accent/35 transition-colors"
-              >
-                <div className="flex items-center justify-between mb-5">
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-blue-accent/15 text-blue-glow border border-blue-accent/25">
-                    STEP {item.step}
-                  </span>
-                  <item.icon className="h-5 w-5 text-blue-accent" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.description}
-                </p>
-              </div>
+            ].map((item, idx) => (
+              <ScrollReveal key={item.step} delayMs={idx * 90} direction="up">
+                <SpotlightCard
+                  glowColor="rgba(34, 211, 238, 0.2)"
+                  className="glass-card rounded-2xl border border-border/60 p-6 h-full text-left hover:border-cyan-accent/40"
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-blue-accent/15 text-blue-glow border border-blue-accent/25">
+                      STEP {item.step}
+                    </span>
+                    <item.icon className="h-5 w-5 text-blue-accent" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {item.description}
+                  </p>
+                </SpotlightCard>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -288,35 +295,40 @@ export default function LandingPage() {
       {/* CTA Section */}
       <section className="relative py-24 border-t border-border/50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="glass-panel rounded-3xl p-8 sm:p-12 text-center">
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
-              Start Investigating Election Claims
-            </h2>
-            <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
-              Create an account to submit URLs, text, or screenshots and inspect
-              evidence-backed verification reports in real time.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/register">
-                <Button
-                  size="lg"
-                  className="gap-2 px-8 h-12 bg-blue-accent hover:bg-blue-accent/90 text-white shadow-lg shadow-blue-accent/25"
-                >
-                  Create Free Account
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link href="/dashboard">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="px-8 h-12 border-border/70 bg-navy-900/60"
-                >
-                  Open Dashboard
-                </Button>
-              </Link>
-            </div>
-          </div>
+          <ScrollReveal direction="scale">
+            <SpotlightCard
+              tilt={false}
+              className="glass-panel rounded-3xl p-8 sm:p-12 text-center"
+            >
+              <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
+                Start Investigating Election Claims
+              </h2>
+              <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
+                Create an account to submit URLs, text, or screenshots and inspect
+                evidence-backed verification reports in real time.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link href="/register">
+                  <Button
+                    size="lg"
+                    className="gap-2 px-8 h-12 bg-blue-accent hover:bg-blue-accent/90 text-white shadow-lg shadow-blue-accent/25 hover:scale-[1.02] transition-transform"
+                  >
+                    Create Free Account
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link href="/dashboard">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="px-8 h-12 border-border/70 bg-navy-900/60 hover:scale-[1.02] transition-transform"
+                  >
+                    Open Dashboard
+                  </Button>
+                </Link>
+              </div>
+            </SpotlightCard>
+          </ScrollReveal>
         </div>
       </section>
 

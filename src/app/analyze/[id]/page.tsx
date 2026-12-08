@@ -40,6 +40,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import type { GeminiAnalysisResponse, ExtractedClaim } from "@/types/claim-analysis";
 import type { Submission } from "@/types/database";
 import type {
@@ -462,7 +464,9 @@ function AnalyzeContent({ params }: PageProps) {
             </div>
 
             {/* Dynamic 4-Stage Pipeline Progress Tracker */}
-            <div className="glass-panel rounded-2xl p-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <ScrollReveal>
+              <SpotlightCard tilt={false} className="glass-panel rounded-2xl p-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {[
                 {
                   label: "1. Content Ingested",
@@ -539,7 +543,9 @@ function AnalyzeContent({ params }: PageProps) {
                   </div>
                 );
               })}
-            </div>
+                </div>
+              </SpotlightCard>
+            </ScrollReveal>
 
             {/* If no analysis yet, prompt user to trigger it */}
             {!analysis && !analyzing && (

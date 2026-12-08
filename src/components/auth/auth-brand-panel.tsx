@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Shield, CheckCircle2, Lock, Sparkles, Search } from "lucide-react";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 
 interface AuthBrandPanelProps {
   heading: string;
@@ -38,7 +39,10 @@ export function AuthBrandPanel({ heading, description }: AuthBrandPanelProps) {
           </p>
         </div>
 
-        <div className="glass-panel rounded-2xl p-5 space-y-3.5">
+        <SpotlightCard
+          tilt={false}
+          className="glass-panel rounded-2xl p-5 space-y-3.5 animate-fade-up"
+        >
           <p className="text-[11px] font-mono uppercase tracking-wider text-blue-glow">
             Platform Architecture
           </p>
@@ -55,7 +59,7 @@ export function AuthBrandPanel({ heading, description }: AuthBrandPanelProps) {
               </div>
             ))}
           </div>
-        </div>
+        </SpotlightCard>
       </div>
     </div>
   );

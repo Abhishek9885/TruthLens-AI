@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -79,7 +80,7 @@ export default function LoginPage() {
             </span>
           </div>
 
-          <div className="glass-panel rounded-2xl p-6 sm:p-8">
+          <SpotlightCard tilt={false} className="glass-panel rounded-2xl p-6 sm:p-8 animate-fade-up">
             <div className="mb-7">
               <h1 className="text-2xl font-bold text-foreground tracking-tight">
                 Welcome back
@@ -169,7 +170,7 @@ export default function LoginPage() {
                 Create one
               </Link>
             </p>
-          </div>
+          </SpotlightCard>
         </div>
       </div>
     </div>

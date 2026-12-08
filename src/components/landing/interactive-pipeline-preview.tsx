@@ -19,6 +19,7 @@ import {
   Pause,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { cn } from "@/lib/utils";
 
 type ModeKey = "url" | "text" | "image";
@@ -162,7 +163,11 @@ export function InteractivePipelinePreview() {
   };
 
   return (
-    <div className="glass-panel rounded-2xl p-4 sm:p-6 text-left animate-fade-up">
+    <SpotlightCard
+      tilt={false}
+      glowColor="rgba(59, 130, 246, 0.16)"
+      className="glass-panel rounded-2xl p-4 sm:p-6 text-left animate-fade-up"
+    >
       {/* Window chrome + Mode switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/50">
         <div className="flex items-center gap-3">
@@ -375,6 +380,6 @@ export function InteractivePipelinePreview() {
           </Link>
         </div>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

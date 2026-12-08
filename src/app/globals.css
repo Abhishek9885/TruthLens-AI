@@ -218,3 +218,35 @@
 .animate-pulse-glow {
   animation: pulseGlow 4s ease-in-out infinite;
 }
+
+.cursor-aura {
+  background: radial-gradient(
+    460px circle at var(--cursor-x, -1000px) var(--cursor-y, -1000px),
+    rgba(59, 130, 246, 0.12),
+    rgba(34, 211, 238, 0.05) 38%,
+    transparent 70%
+  );
+}
+
+.spotlight-card .spotlight-glow {
+  opacity: var(--spot-opacity, 0);
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-color, rgba(59, 130, 246, 0.22)),
+    transparent 65%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-float-slow,
+  .animate-pulse-glow {
+    animation: none !important;
+  }
+  .spotlight-card {
+    transform: none !important;
+  }
+  .cursor-aura {
+    display: none !important;
+  }
+}

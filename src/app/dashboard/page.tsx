@@ -28,6 +28,8 @@ import { DashboardCard } from "@/components/dashboard/dashboard-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { cn } from "@/lib/utils";
 import type { Submission, Profile } from "@/types/database";
 
@@ -565,7 +567,7 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="space-y-3.5">
-            {filteredSubmissions.map((sub) => {
+            {filteredSubmissions.map((sub, idx) => {
               const meta = sub.metadata as Record<string, unknown> | undefined;
               const aiAssessment = meta?.ai_assessment as
                 | { verdict?: string; confidence_score?: number; summary?: string }
@@ -573,10 +575,11 @@ export default function DashboardPage() {
               const progress = getStageProgress(sub);
 
               return (
-                <div
-                  key={sub.id}
-                  className="rounded-xl border border-border/50 bg-navy-900/70 hover:border-blue-accent/40 p-4 sm:p-5 transition-all space-y-3.5"
-                >
+                <ScrollReveal key={sub.id} delayMs={Math.min(idx * 55, 280)}>
+                  <SpotlightCard
+                    tilt={false}
+                    className="rounded-xl border border-border/50 bg-navy-900/70 hover:border-blue-accent/45 p-4 sm:p-5 transition-colors space-y-3.5"
+                  >
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -674,7 +677,8 @@ export default function DashboardPage() {
                       ID: {sub.id.slice(0, 8)}
                     </span>
                   </div>
-                </div>
+                  </SpotlightCard>
+                </ScrollReveal>
               );
             })}
           </div>
