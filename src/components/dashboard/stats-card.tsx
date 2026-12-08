@@ -1,4 +1,4 @@
-import { type LucideIcon, TrendingUp, TrendingDown } from "lucide-react";
+import { type LucideIcon, TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -6,38 +6,96 @@ interface StatsCardProps {
   title: string;
   value: string;
   change: string;
-  trend: "up" | "down";
+  trend: "up" | "down" | "neutral";
+  subtitle?: string;
   icon: LucideIcon;
+  accentColor?: "blue" | "success" | "danger" | "warning" | "purple";
 }
 
-export function StatsCard({ title, value, change, trend, icon: Icon }: StatsCardProps) {
+const accentStyles: Record<
+  NonNullable<StatsCardProps["accentColor"]>,
+  { iconBox: string; ring: string }
+> = {
+  blue: {
+    iconBox: "bg-blue-accent/15 text-blue-glow border-blue-accent/25",
+    ring: "hover:border-blue-accent/40",
+  },
+  success: {
+    iconBox: "bg-success/15 text-success border-success/25",
+    ring: "hover:border-success/40",
+  },
+  danger: {
+    iconBox: "bg-danger/15 text-danger border-danger/25",
+    ring: "hover:border-danger/40",
+  },
+  warning: {
+    iconBox: "bg-warning/15 text-warning border-warning/25",
+    ring: "hover:border-warning/40",
+  },
+  purple: {
+    iconBox: "bg-purple-500/15 text-purple-300 border-purple-500/25",
+    ring: "hover:border-purple-500/40",
+  },
+};
+
+export function StatsCard({
+  title,
+  value,
+  change,
+  trend,
+  subtitle = "Live telemetry",
+  icon: Icon,
+  accentColor = "blue",
+}: StatsCardProps) {
+  const accent = accentStyles[accentColor];
+
   return (
-    <Card className="bg-navy-800/50 border-border/50">
+    <Card
+      className={cn(
+        "glass-card border-border/60 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-accent/5",
+        accent.ring
+      )}
+    >
       <CardContent className="p-5">
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-sm text-muted-foreground">{title}</p>
-            <p className="text-2xl font-bold text-foreground mt-1">{value}</p>
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              {title}
+            </p>
+            <p className="text-3xl font-bold tracking-tight text-foreground mt-1.5">
+              {value}
+            </p>
           </div>
-          <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-blue-accent/10 text-blue-accent shrink-0">
+          <div
+            className={cn(
+              "flex items-center justify-center h-11 w-11 rounded-xl border shrink-0 transition-transform duration-300 group-hover:scale-105",
+              accent.iconBox
+            )}
+          >
             <Icon className="h-5 w-5" />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 mt-3">
+        <div className="flex items-center gap-1.5 mt-3.5 pt-3 border-t border-border/40">
           {trend === "up" ? (
-            <TrendingUp className="h-3.5 w-3.5 text-success" />
+            <TrendingUp className="h-3.5 w-3.5 text-success shrink-0" />
+          ) : trend === "down" ? (
+            <TrendingDown className="h-3.5 w-3.5 text-danger shrink-0" />
           ) : (
-            <TrendingDown className="h-3.5 w-3.5 text-danger" />
+            <Minus className="h-3.5 w-3.5 text-blue-glow shrink-0" />
           )}
           <span
             className={cn(
-              "text-xs font-medium",
-              trend === "up" ? "text-success" : "text-danger"
+              "text-xs font-semibold",
+              trend === "up"
+                ? "text-success"
+                : trend === "down"
+                ? "text-danger"
+                : "text-blue-glow"
             )}
           >
             {change}
           </span>
-          <span className="text-xs text-muted-foreground">vs last period</span>
+          <span className="text-xs text-muted-foreground">· {subtitle}</span>
         </div>
       </CardContent>
     </Card>

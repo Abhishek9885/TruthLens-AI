@@ -2,102 +2,114 @@ import Link from "next/link";
 import {
   Shield,
   Search,
-  BarChart3,
   Globe,
   ArrowRight,
-  Zap,
   Lock,
   Eye,
+  ScanText,
+  Scale,
+  CheckCircle2,
+  FileCheck2,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InteractivePipelinePreview } from "@/components/landing/interactive-pipeline-preview";
 
 const features = [
   {
-    icon: Search,
-    title: "Claim Verification",
-    description:
-      "Analyze political claims and statements against verified databases and trusted sources in real time.",
-  },
-  {
-    icon: BarChart3,
-    title: "Trend Analysis",
-    description:
-      "Track misinformation patterns across social platforms and news outlets with advanced analytics.",
-  },
-  {
     icon: Globe,
-    title: "Source Tracking",
+    title: "SSRF-Safe URL Extraction",
     description:
-      "Trace the origin and spread of election-related information across the web.",
+      "Extracts article text server-side with Cheerio while blocking localhost, private IP ranges, cloud metadata, and unsafe redirects.",
   },
   {
-    icon: Shield,
-    title: "Integrity Scoring",
+    icon: ScanText,
+    title: "OCR & Private Image Storage",
     description:
-      "Assign credibility scores to sources and claims using transparent, explainable methodologies.",
+      "Validates binary magic bytes (JPEG, PNG, WebP, GIF), extracts screenshot text with Tesseract.js, and serves images via short-lived signed URLs.",
   },
   {
-    icon: Zap,
-    title: "Real-Time Alerts",
+    icon: Sparkles,
+    title: "Gemini Claim Extraction",
     description:
-      "Receive instant notifications when new misinformation campaigns are detected in your monitored regions.",
+      "Separates verifiable factual assertions from subjective opinions, tags key entities, and builds neutral search queries under strict Zod schemas.",
+  },
+  {
+    icon: Search,
+    title: "Fact-Check Evidence Discovery",
+    description:
+      "Queries the Google Fact Check Tools API, deduplicates canonical URLs, preserves publisher ratings, and classifies supporting vs. contradicting sources.",
+  },
+  {
+    icon: Scale,
+    title: "Evidence-Grounded Reasoning",
+    description:
+      "Generates claim-level preliminary assessments and strictly marks claims with zero retrieved evidence as unverified rather than guessing.",
   },
   {
     icon: Lock,
-    title: "Secure & Private",
+    title: "Human Review & Audit Trail",
     description:
-      "Enterprise-grade security with end-to-end encryption and full compliance with data protection regulations.",
+      "Keeps AI assessments immutable while accredited reviewers certify final human verdicts behind an evidence-inspection gate and audit log.",
   },
 ];
 
-const stats = [
-  { value: "99.2%", label: "Detection Accuracy" },
-  { value: "50M+", label: "Claims Analyzed" },
-  { value: "<2s", label: "Avg. Response Time" },
-  { value: "140+", label: "Countries Covered" },
+const architectureHighlights = [
+  { value: "3 Modes", label: "URL · Manual Text · OCR Image" },
+  { value: "5 Verdicts", label: "Verified to Unverified States" },
+  { value: "4 Decisions", label: "Approve · Flag · Reject · Evidence" },
+  { value: "RLS + RBAC", label: "Server-Enforced Access & Logs" },
 ];
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-navy-950">
+    <div className="min-h-screen bg-navy-950 text-foreground relative overflow-x-hidden">
+      {/* Ambient grid + radial background */}
+      <div className="pointer-events-none fixed inset-0 bg-grid-navy opacity-45" />
+      <div className="pointer-events-none fixed -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[780px] rounded-full bg-blue-accent/15 blur-[130px] animate-pulse-glow" />
+
       {/* Navigation */}
-      <nav className="border-b border-border/50 bg-navy-950/80 backdrop-blur-md sticky top-0 z-50">
+      <nav className="border-b border-border/50 bg-navy-950/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-2">
-              <Shield className="h-8 w-8 text-blue-accent" />
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="flex items-center justify-center h-9 w-9 rounded-xl bg-blue-accent/15 border border-blue-accent/30">
+                <Shield className="h-5 w-5 text-blue-glow" />
+              </div>
               <span className="text-xl font-bold text-foreground tracking-tight">
                 TruthLens<span className="text-blue-accent"> AI</span>
               </span>
-            </div>
+            </Link>
             <div className="hidden md:flex items-center gap-8">
+              <a
+                href="#simulator"
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Pipeline Demo
+              </a>
               <a
                 href="#features"
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                Features
-              </a>
-              <a
-                href="#stats"
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Impact
+                Capabilities
               </a>
               <a
                 href="#how-it-works"
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                How It Works
+                Workflow
               </a>
             </div>
             <div className="flex items-center gap-3">
               <Link href="/login">
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                   Sign In
                 </Button>
               </Link>
               <Link href="/register">
-                <Button size="sm">Get Started</Button>
+                <Button size="sm" className="bg-blue-accent hover:bg-blue-accent/90 text-white shadow-md shadow-blue-accent/20">
+                  Get Started
+                </Button>
               </Link>
             </div>
           </div>
@@ -105,49 +117,66 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--navy-700)_0%,_transparent_60%)] opacity-50" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-28 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-accent/30 bg-blue-accent/10 px-4 py-1.5 text-sm text-blue-glow mb-8">
+      <section className="relative pt-16 pb-20 sm:pt-24 sm:pb-28">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-accent/30 bg-blue-accent/10 px-4 py-1.5 text-xs sm:text-sm text-blue-glow mb-8 animate-fade-up">
             <Eye className="h-3.5 w-3.5" />
-            AI-Powered Election Intelligence
+            <span>AI-Assisted Election Information Verification</span>
           </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground max-w-4xl mx-auto leading-[1.1]">
-            Defend Electoral Integrity with{" "}
-            <span className="text-blue-accent">AI-Driven</span> Verification
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground max-w-4xl mx-auto leading-[1.08] animate-fade-up">
+            Verify Election Claims with{" "}
+            <span className="bg-gradient-to-r from-blue-glow via-cyan-accent to-blue-accent bg-clip-text text-transparent">
+              Evidence-Grounded
+            </span>{" "}
+            Precision
           </h1>
-          <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            TruthLens AI monitors, detects, and verifies election-related
-            information in real time — empowering journalists, fact-checkers, and
-            election officials with actionable intelligence.
+
+          <p className="mt-6 text-base sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed animate-fade-up">
+            Submit news URLs, viral text, or screenshots. TruthLens AI extracts
+            individual claims with Gemini, retrieves third-party reviews via the
+            Google Fact Check API, and routes reports through human editorial certification.
           </p>
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+
+          <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-up">
             <Link href="/register">
-              <Button size="lg" className="gap-2 px-6">
-                Start Free Trial
+              <Button
+                size="lg"
+                className="gap-2 px-7 h-12 bg-blue-accent hover:bg-blue-accent/90 text-white shadow-lg shadow-blue-accent/25"
+              >
+                Launch Verification Workspace
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <Link href="/login">
-              <Button variant="outline" size="lg" className="px-6">
+              <Button
+                variant="outline"
+                size="lg"
+                className="px-7 h-12 border-border/70 bg-navy-900/60 hover:bg-navy-800"
+              >
                 Sign In to Dashboard
               </Button>
             </Link>
           </div>
+
+          {/* Interactive Dynamic Pipeline Showcase */}
+          <div id="simulator" className="mt-14 max-w-5xl mx-auto">
+            <InteractivePipelinePreview />
+          </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section id="stats" className="border-y border-border/50 bg-navy-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      {/* Architecture Highlights Strip */}
+      <section className="relative border-y border-border/50 bg-navy-900/60 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="text-3xl sm:text-4xl font-bold text-blue-accent">
-                  {stat.value}
+            {architectureHighlights.map((item) => (
+              <div key={item.label} className="text-center space-y-1.5">
+                <p className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-glow to-cyan-accent bg-clip-text text-transparent">
+                  {item.value}
                 </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {stat.label}
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  {item.label}
                 </p>
               </div>
             ))}
@@ -156,24 +185,24 @@ export default function LandingPage() {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-24">
+      <section id="features" className="relative py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground">
-              Comprehensive Verification Suite
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
+              Built for Transparent, Auditable Verification
             </h2>
-            <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-              Purpose-built tools for election information integrity — from
-              detection to analysis to reporting.
+            <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
+              Every stage separates extraction, evidence discovery, algorithmic
+              reasoning, and final human accountability.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {features.map((feature) => (
               <div
                 key={feature.title}
-                className="group rounded-xl border border-border/50 bg-navy-800/50 p-6 hover:border-blue-accent/30 hover:bg-navy-800 transition-colors"
+                className="group glass-card rounded-2xl border border-border/60 p-6 hover:border-blue-accent/40 hover:-translate-y-1 transition-all duration-300"
               >
-                <div className="flex items-center justify-center h-12 w-12 rounded-lg bg-blue-accent/10 text-blue-accent mb-4">
+                <div className="flex items-center justify-center h-12 w-12 rounded-xl bg-blue-accent/15 border border-blue-accent/25 text-blue-glow mb-5 group-hover:scale-105 transition-transform">
                   <feature.icon className="h-6 w-6" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">
@@ -191,46 +220,63 @@ export default function LandingPage() {
       {/* How It Works */}
       <section
         id="how-it-works"
-        className="py-24 border-t border-border/50 bg-navy-900/30"
+        className="relative py-24 border-t border-border/50 bg-navy-900/40"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground">
-              How TruthLens Works
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
+              From Raw Content to Certified Review
             </h2>
-            <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-              A three-step process from detection to verified intelligence.
+            <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
+              A disciplined four-stage lifecycle where AI assists investigators
+              without replacing human judgment.
             </p>
           </div>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
                 step: "01",
-                title: "Monitor",
+                icon: FileCheck2,
+                title: "Ingest",
                 description:
-                  "Our system continuously scans social media, news outlets, and public statements for election-related claims.",
+                  "Submit public news URLs, raw text claims, or screenshots with SSRF, magic-byte, and OCR safeguards.",
               },
               {
                 step: "02",
-                title: "Analyze",
+                icon: Sparkles,
+                title: "Extract",
                 description:
-                  "AI models cross-reference claims against verified databases, fact-check archives, and official records.",
+                  "Gemini isolates verifiable empirical claims from opinions, extracts entities, and builds neutral queries.",
               },
               {
                 step: "03",
-                title: "Report",
+                icon: Search,
+                title: "Verify",
                 description:
-                  "Get clear, actionable reports with credibility scores, source analysis, and spread tracking.",
+                  "Fact Check Tools API evidence is deduplicated and synthesized into a preliminary claim-level report.",
+              },
+              {
+                step: "04",
+                icon: CheckCircle2,
+                title: "Certify",
+                description:
+                  "Admins inspect evidence behind an inspection gate, record final human verdicts, and preserve audit logs.",
               },
             ].map((item) => (
-              <div key={item.step} className="text-center">
-                <div className="inline-flex items-center justify-center h-16 w-16 rounded-full border-2 border-blue-accent/30 text-blue-accent font-bold text-xl mb-6">
-                  {item.step}
+              <div
+                key={item.step}
+                className="glass-card rounded-2xl border border-border/60 p-6 text-left hover:border-blue-accent/35 transition-colors"
+              >
+                <div className="flex items-center justify-between mb-5">
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-blue-accent/15 text-blue-glow border border-blue-accent/25">
+                    STEP {item.step}
+                  </span>
+                  <item.icon className="h-5 w-5 text-blue-accent" />
                 </div>
-                <h3 className="text-xl font-semibold text-foreground mb-3">
+                <h3 className="text-lg font-semibold text-foreground mb-2">
                   {item.title}
                 </h3>
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   {item.description}
                 </p>
               </div>
@@ -240,53 +286,64 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 border-t border-border/50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-foreground">
-            Ready to Protect Electoral Integrity?
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground max-w-xl mx-auto">
-            Join thousands of journalists, fact-checkers, and election officials
-            using TruthLens AI to combat misinformation.
-          </p>
-          <div className="mt-10">
-            <Link href="/register">
-              <Button size="lg" className="gap-2 px-8">
-                Get Started — It&apos;s Free
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
+      <section className="relative py-24 border-t border-border/50">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="glass-panel rounded-3xl p-8 sm:p-12 text-center">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
+              Start Investigating Election Claims
+            </h2>
+            <p className="mt-4 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
+              Create an account to submit URLs, text, or screenshots and inspect
+              evidence-backed verification reports in real time.
+            </p>
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link href="/register">
+                <Button
+                  size="lg"
+                  className="gap-2 px-8 h-12 bg-blue-accent hover:bg-blue-accent/90 text-white shadow-lg shadow-blue-accent/25"
+                >
+                  Create Free Account
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link href="/dashboard">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="px-8 h-12 border-border/70 bg-navy-900/60"
+                >
+                  Open Dashboard
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border/50 bg-navy-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+      <footer className="relative border-t border-border/50 bg-navy-900/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <Shield className="h-6 w-6 text-blue-accent" />
-              <span className="text-lg font-bold text-foreground">
+              <Shield className="h-5 w-5 text-blue-accent" />
+              <span className="text-base font-bold text-foreground">
                 TruthLens<span className="text-blue-accent"> AI</span>
               </span>
             </div>
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <a href="#" className="hover:text-foreground transition-colors">
-                Privacy
-              </a>
-              <a href="#" className="hover:text-foreground transition-colors">
-                Terms
-              </a>
-              <a href="#" className="hover:text-foreground transition-colors">
-                Contact
-              </a>
-              <a href="#" className="hover:text-foreground transition-colors">
-                Documentation
-              </a>
+            <p className="text-xs text-muted-foreground text-center">
+              AI-assisted prototype — preliminary assessments require human review before public certification.
+            </p>
+            <div className="flex items-center gap-5 text-xs text-muted-foreground">
+              <Link href="/login" className="hover:text-foreground transition-colors">
+                Sign In
+              </Link>
+              <Link href="/register" className="hover:text-foreground transition-colors">
+                Register
+              </Link>
+              <Link href="/dashboard/submit" className="hover:text-foreground transition-colors">
+                Submit
+              </Link>
             </div>
-          </div>
-          <div className="mt-8 text-center text-xs text-muted-foreground">
-            © 2026 TruthLens AI. All rights reserved.
           </div>
         </div>
       </footer>

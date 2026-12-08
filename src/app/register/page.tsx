@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Shield, Mail, Lock, User, ArrowRight, Loader2 } from "lucide-react";
+import { Shield, Mail, Lock, User, ArrowRight, Loader2, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { createClient } from "@/lib/supabase/client";
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -23,18 +25,24 @@ export default function RegisterPage() {
 
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signUp({
-        email,
+      const { error: signUpError } = await supabase.auth.signUp({
+        email: email.trim(),
         password,
         options: {
           data: {
-            full_name: fullName,
+            full_name: fullName.trim(),
           },
         },
       });
 
-      if (error) {
-        setError(error.message);
+      if (signUpError) {
+        if (signUpError.message.toLowerCase().includes("failed to fetch")) {
+          setError(
+            "Unable to reach the authentication server. Verify your network connection or Supabase project status."
+          );
+        } else {
+          setError(signUpError.message);
+        }
       } else {
         setSuccess(true);
       }
@@ -47,16 +55,19 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-navy-950 flex items-center justify-center p-6">
-        <div className="max-w-sm text-center">
-          <div className="flex items-center justify-center gap-2 mb-8">
-            <Shield className="h-8 w-8 text-blue-accent" />
+      <div className="min-h-screen bg-navy-950 flex items-center justify-center p-6 relative overflow-hidden">
+        <div className="pointer-events-none fixed inset-0 bg-grid-navy opacity-35" />
+        <div className="max-w-md w-full text-center relative">
+          <div className="flex items-center justify-center gap-2.5 mb-8">
+            <div className="flex items-center justify-center h-9 w-9 rounded-xl bg-blue-accent/15 border border-blue-accent/30">
+              <Shield className="h-5 w-5 text-blue-glow" />
+            </div>
             <span className="text-xl font-bold text-foreground">
               TruthLens<span className="text-blue-accent"> AI</span>
             </span>
           </div>
-          <div className="rounded-xl border border-border/50 bg-navy-800/50 p-8">
-            <div className="flex items-center justify-center h-16 w-16 mx-auto rounded-full bg-success/10 text-success mb-6">
+          <div className="glass-panel rounded-2xl p-8">
+            <div className="flex items-center justify-center h-16 w-16 mx-auto rounded-full bg-success/15 border border-success/30 text-success mb-6">
               <Mail className="h-8 w-8" />
             </div>
             <h2 className="text-xl font-bold text-foreground mb-3">
@@ -68,7 +79,7 @@ export default function RegisterPage() {
               Click the link to activate your account.
             </p>
             <Link href="/login" className="block mt-6">
-              <Button variant="outline" size="sm" className="w-full">
+              <Button variant="outline" size="sm" className="w-full h-10 border-border/70">
                 Back to Sign In
               </Button>
             </Link>
@@ -79,135 +90,145 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-navy-950 flex">
-      {/* Left branding panel */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-navy-900 items-center justify-center p-12">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--navy-700)_0%,_transparent_70%)] opacity-40" />
-        <div className="relative max-w-md text-center">
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <Shield className="h-12 w-12 text-blue-accent" />
-            <span className="text-3xl font-bold text-foreground tracking-tight">
-              TruthLens<span className="text-blue-accent"> AI</span>
-            </span>
-          </div>
-          <h2 className="text-2xl font-semibold text-foreground mb-4">
-            Join the Fight Against Misinformation
-          </h2>
-          <p className="text-muted-foreground leading-relaxed">
-            Create your account and start verifying election-related claims with
-            the power of AI. Free during the beta period.
-          </p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-navy-950 flex relative overflow-hidden">
+      <AuthBrandPanel
+        heading="Join the Electoral Verification Platform"
+        description="Create an account to submit election-related URLs, claims, and screenshots, inspect fact-check evidence, and follow editorial reviews."
+      />
 
       {/* Right form panel */}
-      <div className="flex flex-1 items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-sm">
+      <div className="flex flex-1 flex-col justify-center p-6 sm:p-12 relative">
+        <div className="pointer-events-none absolute inset-0 bg-grid-navy opacity-25 lg:hidden" />
+
+        <div className="w-full max-w-md mx-auto relative">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-8 transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Home</span>
+          </Link>
+
           {/* Mobile logo */}
-          <div className="flex items-center justify-center gap-2 mb-10 lg:hidden">
-            <Shield className="h-8 w-8 text-blue-accent" />
+          <div className="flex items-center gap-2.5 mb-8 lg:hidden">
+            <div className="flex items-center justify-center h-9 w-9 rounded-xl bg-blue-accent/15 border border-blue-accent/30">
+              <Shield className="h-5 w-5 text-blue-glow" />
+            </div>
             <span className="text-xl font-bold text-foreground">
               TruthLens<span className="text-blue-accent"> AI</span>
             </span>
           </div>
 
-          <div className="text-center lg:text-left mb-8">
-            <h1 className="text-2xl font-bold text-foreground">
-              Create your account
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Get started with TruthLens AI for free
+          <div className="glass-panel rounded-2xl p-6 sm:p-8">
+            <div className="mb-7">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                Create your account
+              </h1>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Get started with TruthLens AI in seconds
+              </p>
+            </div>
+
+            <form onSubmit={handleRegister} className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="fullName" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Full Name
+                </Label>
+                <div className="relative">
+                  <User className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="fullName"
+                    type="text"
+                    placeholder="Your full name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="pl-10 h-11 bg-navy-900/90 border-border/70 focus-visible:border-blue-accent"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Email Address
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-11 bg-navy-900/90 border-border/70 focus-visible:border-blue-accent"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Min. 6 characters"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10 h-11 bg-navy-900/90 border-border/70 focus-visible:border-blue-accent"
+                    minLength={6}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-xs sm:text-sm text-danger">
+                  {error}
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                className="w-full h-11 gap-2 bg-blue-accent hover:bg-blue-accent/90 text-white font-semibold shadow-lg shadow-blue-accent/20"
+                size="lg"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Creating account…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Create Account</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <p className="mt-6 text-center text-sm text-muted-foreground">
+              Already have an account?{" "}
+              <Link
+                href="/login"
+                className="text-blue-glow hover:text-blue-accent font-medium"
+              >
+                Sign in
+              </Link>
             </p>
           </div>
-
-          <form onSubmit={handleRegister} className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="fullName" className="text-sm text-foreground">
-                Full Name
-              </Label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="fullName"
-                  type="text"
-                  placeholder="Your full name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="pl-10 bg-navy-800 border-border"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm text-foreground">
-                Email
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 bg-navy-800 border-border"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm text-foreground">
-                Password
-              </Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Min. 6 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 bg-navy-800 border-border"
-                  minLength={6}
-                  required
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className="rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
-                {error}
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full gap-2"
-              size="lg"
-              disabled={loading}
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  Create Account
-                  <ArrowRight className="h-4 w-4" />
-                </>
-              )}
-            </Button>
-          </form>
-
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link
-              href="/login"
-              className="text-blue-accent hover:text-blue-glow font-medium"
-            >
-              Sign in
-            </Link>
-          </p>
         </div>
       </div>
     </div>

@@ -354,14 +354,16 @@ function AnalyzeContent({ params }: PageProps) {
   );
 
   return (
-    <div className="min-h-screen bg-navy-950 text-foreground">
+    <div className="min-h-screen bg-navy-950 text-foreground relative overflow-x-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-grid-navy opacity-25" />
+
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 h-16 border-b border-border/50 bg-navy-950/80 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard/submit">
+      <header className="sticky top-0 z-30 h-16 border-b border-border/50 bg-navy-950/85 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Link href="/dashboard">
             <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
               <ArrowLeft className="h-4 w-4" />
-              <span>Back to Submissions</span>
+              <span className="hidden sm:inline">Dashboard</span>
             </Button>
           </Link>
           <Separator orientation="vertical" className="h-5 bg-border/50 hidden sm:block" />
@@ -371,18 +373,23 @@ function AnalyzeContent({ params }: PageProps) {
               TruthLens<span className="text-blue-accent"> AI</span>
             </span>
             <span className="text-xs text-muted-foreground hidden md:inline">
-              · Claim Extraction Engine
+              · Verification Workspace
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link href="/dashboard/submit" className="hidden sm:inline-block">
+            <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground">
+              New Submission
+            </Button>
+          </Link>
           <Button
             size="sm"
             variant="outline"
             disabled={analyzing || loading}
             onClick={handleTriggerAnalysis}
-            className="gap-2 border-blue-accent/30 hover:border-blue-accent/60"
+            className="gap-2 border-blue-accent/30 hover:border-blue-accent/60 bg-navy-900/70"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${analyzing ? "animate-spin text-blue-accent" : ""}`} />
             <span>{analyzing ? "Analyzing with Gemini…" : analysis ? "Re-Analyze Content" : "Analyze Claims"}</span>
@@ -391,7 +398,7 @@ function AnalyzeContent({ params }: PageProps) {
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Error Banner */}
         {error && (
           <div className="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger flex items-start gap-3">
@@ -452,6 +459,86 @@ function AnalyzeContent({ params }: PageProps) {
                   <Sparkles className="h-5 w-5" />
                 </div>
               </div>
+            </div>
+
+            {/* Dynamic 4-Stage Pipeline Progress Tracker */}
+            <div className="glass-panel rounded-2xl p-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {[
+                {
+                  label: "1. Content Ingested",
+                  sub: submission.submission_type.toUpperCase() + " validated",
+                  done: true,
+                  active: false,
+                  icon: FileCheck2,
+                },
+                {
+                  label: "2. Gemini Extraction",
+                  sub: analyzing
+                    ? "Extracting claims…"
+                    : analysis
+                    ? `${analysis.claims.length} claim(s) parsed`
+                    : "Ready to extract",
+                  done: Boolean(analysis),
+                  active: analyzing,
+                  icon: Sparkles,
+                },
+                {
+                  label: "3. Fact-Check Evidence",
+                  sub: retrievingEvidence
+                    ? "Searching Fact Check API…"
+                    : evidenceData
+                    ? `${evidenceData.totalEvidenceRetrieved} source(s) matched`
+                    : "Pending search",
+                  done: Boolean(evidenceData),
+                  active: retrievingEvidence,
+                  icon: Search,
+                },
+                {
+                  label: "4. Preliminary Report",
+                  sub: verifying
+                    ? "Synthesizing verdict…"
+                    : verificationData?.report
+                    ? "Pending human review"
+                    : "Ready after evidence",
+                  done: Boolean(verificationData?.report),
+                  active: verifying,
+                  icon: Scale,
+                },
+              ].map((stage) => {
+                const StageIcon = stage.icon;
+                return (
+                  <div
+                    key={stage.label}
+                    className={`rounded-xl border px-3.5 py-3 flex items-center gap-3 transition-all ${
+                      stage.active
+                        ? "border-blue-accent/60 bg-blue-accent/15 shadow-sm shadow-blue-accent/20"
+                        : stage.done
+                        ? "border-success/35 bg-success/10"
+                        : "border-border/50 bg-navy-900/60"
+                    }`}
+                  >
+                    <div
+                      className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        stage.active
+                          ? "bg-blue-accent/25 text-blue-glow animate-pulse"
+                          : stage.done
+                          ? "bg-success/20 text-success"
+                          : "bg-navy-800 text-muted-foreground"
+                      }`}
+                    >
+                      <StageIcon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-foreground truncate">
+                        {stage.label}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {stage.sub}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* If no analysis yet, prompt user to trigger it */}
