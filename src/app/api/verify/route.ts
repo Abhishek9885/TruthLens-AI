@@ -6,6 +6,8 @@ import {
   GeminiConfigurationError,
   GeminiRateLimitError,
   GeminiTimeoutError,
+  GeminiUnavailableError,
+  getGeminiModelName,
 } from "@/lib/gemini";
 import { verifySubmission } from "@/services/verification.service";
 import {
@@ -122,6 +124,9 @@ export async function POST(request: Request) {
     if (err instanceof GeminiRateLimitError) {
       return NextResponse.json({ error: err.message }, { status: 429 });
     }
+    if (err instanceof GeminiUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     if (err instanceof GeminiTimeoutError) {
       return NextResponse.json({ error: err.message }, { status: 504 });
     }
@@ -129,7 +134,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: err.message }, { status: 503 });
     }
     if (err instanceof GeminiApiError) {
-      return NextResponse.json({ error: err.message, details: err.details }, { status: 502 });
+      return NextResponse.json({ error: err.message }, { status: 502 });
     }
 
     const message = err instanceof Error ? err.message : "Verification failed.";
@@ -234,7 +239,7 @@ export async function GET(request: Request) {
     claimVerifications,
     overallSynthesis: report?.summary || "Verification assessment completed.",
     methodology: report?.methodology || "TruthLens AI Multi-Source Synthesis Engine",
-    modelUsed: (report?.ai_model as string) || "gemini-2.5-flash",
+    modelUsed: (report?.ai_model as string) || getGeminiModelName(),
     verifiedAt: report?.updated_at || report?.created_at || new Date().toISOString(),
     requiresHumanReview: true,
   };

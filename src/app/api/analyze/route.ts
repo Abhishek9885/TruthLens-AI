@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { getAuthContext, isAdminRole } from "@/lib/auth";
 import { getClientIp, recordAuditLog } from "@/lib/audit";
-import { getGeminiModelName } from "@/lib/gemini";
+import {
+  GeminiConfigurationError,
+  GeminiRateLimitError,
+  GeminiTimeoutError,
+  GeminiUnavailableError,
+  getGeminiModelName,
+} from "@/lib/gemini";
 import { analyzeSubmissionContent } from "@/services/claim-extraction.service";
 import {
   analyzeRequestSchema,
@@ -127,14 +133,24 @@ export async function POST(request: Request) {
       model: modelName,
     });
   } catch (genError) {
+    if (genError instanceof GeminiRateLimitError) {
+      return NextResponse.json({ error: genError.message }, { status: 429 });
+    }
+    if (genError instanceof GeminiUnavailableError) {
+      return NextResponse.json({ error: genError.message }, { status: 503 });
+    }
+    if (genError instanceof GeminiTimeoutError) {
+      return NextResponse.json({ error: genError.message }, { status: 504 });
+    }
+    if (genError instanceof GeminiConfigurationError) {
+      return NextResponse.json({ error: genError.message }, { status: 503 });
+    }
+
     const errorMsg =
       genError instanceof Error ? genError.message : "Gemini analysis failed.";
 
     return NextResponse.json(
-      {
-        error: errorMsg,
-        details: genError instanceof Error ? genError.stack : undefined,
-      },
+      { error: errorMsg },
       { status: 502 }
     );
   }
