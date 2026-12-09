@@ -1068,7 +1068,7 @@ function AnalyzeContent({ params }: PageProps) {
                                 </p>
                                 <p className="text-[11px] text-muted-foreground max-w-lg mx-auto leading-relaxed">
                                   Registered fact-checking organizations have not published an article evaluating this specific claim.{" "}
-                                  <strong className="text-foreground/80">Note:</strong> Absence of a fact check does not mean this claim is true or false. In Day 5, this claim will proceed to multi-source evidence synthesis.
+                                  <strong className="text-foreground/80">Note:</strong> Absence of a fact check does not mean this claim is true or false. Next, proceed to AI Verification Reasoning to generate a preliminary assessment marked <code className="text-foreground/80">unverified</code> pending human review.
                                 </p>
                               </div>
                             ) : (
@@ -1208,8 +1208,8 @@ function AnalyzeContent({ params }: PageProps) {
                         <p className="text-[11px] mt-0.5">Determines whether the third-party source supports, contradicts, or provides contextual background for this specific claim.</p>
                       </div>
                       <div className="rounded bg-navy-950/60 p-2.5 border border-border/40">
-                        <p className="font-semibold text-foreground/90">3. AI Verification Synthesis (Day 5)</p>
-                        <p className="text-[11px] mt-0.5">Multi-evidence synthesis model that aggregates all evidence to compute probability, calibrated confidence, and transparent explanations.</p>
+                        <p className="font-semibold text-foreground/90">3. AI Verification Synthesis</p>
+                        <p className="text-[11px] mt-0.5">Multi-evidence synthesis model that aggregates all retrieved sources to compute calibrated confidence and transparent explanations.</p>
                       </div>
                       <div className="rounded bg-navy-950/60 p-2.5 border border-border/40">
                         <p className="font-semibold text-foreground/90">4. Human Editorial Verdict</p>
@@ -1699,7 +1699,7 @@ function AnalyzeContent({ params }: PageProps) {
                     <div className="rounded-lg bg-navy-950/50 border border-border/30 p-3 text-xs text-muted-foreground flex items-start gap-2">
                       <Shield className="h-4 w-4 text-blue-accent shrink-0 mt-0.5" />
                       <span>
-                        <strong>Evidence-First Philosophy:</strong> TruthLens AI does not declare claims true or false during extraction. In Day 4, these individual claims and queries will be cross-referenced against official fact-check registries and documentary evidence.
+                        <strong>Evidence-First Philosophy:</strong> TruthLens AI does not declare claims true or false during extraction. In the Evidence Discovery stage above, these individual claims and queries are cross-referenced against official fact-check registries.
                       </span>
                     </div>
                   </CardContent>

@@ -178,27 +178,34 @@ export async function retrieveAndStoreEvidence(
       }
     }
 
+    // Add a concise entity keyword fallback if available
+    if (Array.isArray(claim.entities) && claim.entities.length > 0) {
+      const conciseEntityQuery = claim.entities
+        .slice(0, 2)
+        .map((e) => String(e).trim())
+        .filter(Boolean)
+        .join(" ");
+      if (conciseEntityQuery && !searchPhrases.includes(conciseEntityQuery)) {
+        searchPhrases.push(conciseEntityQuery);
+      }
+    }
+
     // 3. Search Google Fact Check Tools API
     const rawFactCheckResults: NormalizedFactCheckResult[] = [];
     const seenUrlsInClaim = new Set<string>();
     let searchError: string | null = null;
 
     try {
-      // Execute primary search
-      const primaryResults = await searchAndNormalizeFactChecks({
-        query: searchPhrases[0] || claim.claim_text,
-        pageSize: 10,
-      });
-
-      rawFactCheckResults.push(...primaryResults);
-
-      // If primary search returned 0 results and we have secondary queries, try the top secondary query
-      if (rawFactCheckResults.length === 0 && searchPhrases.length > 1) {
-        const secondaryResults = await searchAndNormalizeFactChecks({
-          query: searchPhrases[1],
+      // Execute primary search and fall back through secondary/entity queries when empty
+      for (const phrase of searchPhrases.slice(0, 3)) {
+        const results = await searchAndNormalizeFactChecks({
+          query: phrase,
           pageSize: 10,
         });
-        rawFactCheckResults.push(...secondaryResults);
+        if (results.length > 0) {
+          rawFactCheckResults.push(...results);
+          break;
+        }
       }
     } catch (apiErr) {
       searchError =
