@@ -416,7 +416,7 @@ function ReviewWorkspaceContent({ params }: PageProps) {
                       AI Preliminary Assessment (Immutable Record)
                     </CardTitle>
                     <Badge variant="outline" className="text-[10px] font-mono border-blue-accent/30 text-blue-accent">
-                      Model: {workspace.aiAssessment?.modelUsed || "gemini-2.5-flash"}
+                      Model: {workspace.aiAssessment?.modelUsed || "gemini-3.5-flash-lite"}
                     </Badge>
                   </div>
 

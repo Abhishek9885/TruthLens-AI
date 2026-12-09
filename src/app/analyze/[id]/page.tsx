@@ -1229,7 +1229,7 @@ function AnalyzeContent({ params }: PageProps) {
                           AI Verification Reasoning &amp; Synthesis
                         </h2>
                         <Badge className="bg-blue-accent/15 text-blue-accent border-blue-accent/30 text-xs font-mono">
-                          Gemini 2.5 Flash
+                          {verificationData?.report?.modelUsed || "Gemini Reasoning"}
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground">
