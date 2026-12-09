@@ -68,12 +68,18 @@ function ReviewWorkspaceContent({ params }: PageProps) {
         }
         setWorkspace(json.data);
 
-        // Pre-populate verdict from AI or existing human review
-        const currentVerdict =
+        // Pre-populate verdict from AI or existing human review (normalized to VerificationVerdict enum)
+        const rawVerdict =
           json.data.report?.final_human_verdict ||
           json.data.aiAssessment?.verdict ||
           "unverified";
-        setFinalVerdict(currentVerdict as VerificationVerdict);
+        const normalizedVerdict =
+          rawVerdict === "verified_true"
+            ? "verified"
+            : rawVerdict === "unverifiable"
+            ? "unverified"
+            : rawVerdict;
+        setFinalVerdict(normalizedVerdict as VerificationVerdict);
 
         if (json.data.report?.reviewer_notes) {
           setNotes(json.data.report.reviewer_notes);
@@ -108,10 +114,16 @@ function ReviewWorkspaceContent({ params }: PageProps) {
     }
 
     // Validation 2: verdict change explanation check
-    const previousVerdict =
+    const rawPrevious =
       workspace?.report?.final_human_verdict ||
       workspace?.aiAssessment?.verdict ||
       "unverified";
+    const previousVerdict =
+      rawPrevious === "verified_true"
+        ? "verified"
+        : rawPrevious === "unverifiable"
+        ? "unverified"
+        : rawPrevious;
 
     if (finalVerdict !== previousVerdict && notes.trim().length < 10) {
       setError("Required: A detailed explanation (at least 10 characters) is required when changing the AI verdict.");
@@ -143,7 +155,9 @@ function ReviewWorkspaceContent({ params }: PageProps) {
 
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || "Failed to submit review decision.");
+        const detailedMsg =
+          json.issues?.[0]?.message || json.error || "Failed to submit review decision.";
+        throw new Error(detailedMsg);
       }
 
       setSuccessMessage(`Editorial decision '${decision}' has been committed and recorded in the audit log.`);
@@ -669,6 +683,26 @@ function ReviewWorkspaceContent({ params }: PageProps) {
                       </span>
                     </label>
                   </div>
+
+                  {/* Inline Error & Success Feedback (visible directly next to the form submit button) */}
+                  {error && (
+                    <div className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-xs text-danger flex items-start gap-2.5">
+                      <XCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                      <span>{error}</span>
+                    </div>
+                  )}
+
+                  {successMessage && (
+                    <div className="rounded-lg border border-success/40 bg-success/10 p-3 text-xs text-success flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-start gap-2">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                        <span>{successMessage}</span>
+                      </div>
+                      <Link href="/admin" className="shrink-0 underline font-semibold hover:text-success/80">
+                        Return to Queue →
+                      </Link>
+                    </div>
+                  )}
 
                   {/* Submit Button */}
                   <div className="pt-2 flex items-center justify-between">

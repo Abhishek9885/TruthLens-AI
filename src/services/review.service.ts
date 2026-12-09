@@ -124,7 +124,8 @@ export async function getReviewWorkspaceData({
   const report = (reportRow as Report) || null;
 
   // 7. Fetch previous review decisions (chronological history)
-  const { data: reviewRows, error: revErr } = await supabase
+  let reviewRows: unknown[] | null = null;
+  const { data: extReviewRows, error: revErr } = await supabase
     .from("reviews")
     .select(`
       id,
@@ -144,7 +145,18 @@ export async function getReviewWorkspaceData({
     .order("created_at", { ascending: true });
 
   if (revErr) {
-    console.error("[ReviewService] Failed to load review history:", revErr.message);
+    // Fallback to baseline schema columns if migration is not applied yet
+    const { data: baseReviewRows, error: baseRevErr } = await supabase
+      .from("reviews")
+      .select("id, submission_id, reviewer_id, decision, notes, created_at, updated_at")
+      .eq("submission_id", submissionId)
+      .order("created_at", { ascending: true });
+    if (baseRevErr) {
+      console.error("[ReviewService] Failed to load review history:", baseRevErr.message);
+    }
+    reviewRows = baseReviewRows;
+  } else {
+    reviewRows = extReviewRows;
   }
 
   // Enrich reviews with reviewer profile info
@@ -340,6 +352,7 @@ export async function submitHumanReviewDecision({
   }
 
   // 6. Direct Fallback if RPC function is not yet loaded in database
+  let reviewId: string;
   const { data: reviewInsert, error: revInsertErr } = await supabase
     .from("reviews")
     .insert({
@@ -359,13 +372,32 @@ export async function submitHumanReviewDecision({
     .single();
 
   if (revInsertErr) {
-    throw new Error(`Failed to save review decision: ${revInsertErr.message}`);
+    // Baseline schema fallback if 20261126_human_review_workflow.sql has not been executed yet
+    const legacyDecision =
+      input.decision === "needs_evidence" ? "needs_more_evidence" : input.decision;
+    const { data: legacyReviewInsert, error: legacyRevErr } = await supabase
+      .from("reviews")
+      .insert({
+        submission_id: submissionId,
+        reviewer_id: reviewerId,
+        decision: legacyDecision,
+        notes: input.notes || `[Verdict: ${input.finalVerdict}]`,
+      })
+      .select("id")
+      .single();
+
+    if (legacyRevErr || !legacyReviewInsert) {
+      throw new Error(
+        `Failed to save review decision: ${legacyRevErr?.message || revInsertErr.message}`
+      );
+    }
+    reviewId = legacyReviewInsert.id;
+  } else {
+    reviewId = reviewInsert.id;
   }
 
-  const reviewId = reviewInsert.id;
-
-  // Update submission status
-  await supabase
+  // Update submission status (fallback to baseline status enum if constraint hasn't been migrated)
+  const { error: subUpdateErr } = await supabase
     .from("submissions")
     .update({
       status: newSubmissionStatus,
@@ -373,9 +405,42 @@ export async function submitHumanReviewDecision({
     })
     .eq("id", submissionId);
 
+  let effectiveStatus: string = newSubmissionStatus;
+  if (subUpdateErr) {
+    const legacyStatus =
+      input.decision === "needs_evidence" || input.decision === "flagged"
+        ? "in_review"
+        : "completed";
+    effectiveStatus = legacyStatus;
+    const { data: curSub } = await supabase
+      .from("submissions")
+      .select("metadata")
+      .eq("id", submissionId)
+      .maybeSingle();
+    const prevMeta = (curSub?.metadata as Record<string, unknown>) || {};
+    await supabase
+      .from("submissions")
+      .update({
+        status: legacyStatus,
+        metadata: {
+          ...prevMeta,
+          human_review: {
+            decision: input.decision,
+            final_verdict: input.finalVerdict,
+            notes: input.notes,
+            evidence_inspected: input.evidenceInspected,
+            reviewer_id: reviewerId,
+            reviewed_at: new Date().toISOString(),
+          },
+        },
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", submissionId);
+  }
+
   // Update report
   if (reportId) {
-    await supabase
+    const { error: repUpdateErr } = await supabase
       .from("reports")
       .update({
         final_human_verdict: input.finalVerdict,
@@ -386,6 +451,20 @@ export async function submitHumanReviewDecision({
         updated_at: new Date().toISOString(),
       })
       .eq("id", reportId);
+
+    if (repUpdateErr) {
+      const legacyOverall =
+        input.finalVerdict === "verified" ? "verified_true" : input.finalVerdict === "partially_true" ? "unverified" : input.finalVerdict;
+      await supabase
+        .from("reports")
+        .update({
+          overall_verdict: legacyOverall,
+          is_published: input.decision === "approved",
+          published_at: input.decision === "approved" ? new Date().toISOString() : null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", reportId);
+    }
   }
 
   // Update claim overrides if provided
@@ -427,7 +506,7 @@ export async function submitHumanReviewDecision({
   return {
     success: true,
     reviewId,
-    submissionStatus: newSubmissionStatus,
+    submissionStatus: effectiveStatus,
     finalVerdict: input.finalVerdict,
   };
 }

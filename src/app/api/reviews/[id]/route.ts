@@ -99,7 +99,7 @@ export async function POST(request: Request, { params }: RouteParams) {
   if (!parseResult.success) {
     return NextResponse.json(
       {
-        error: "Validation failed.",
+        error: parseResult.error.issues[0]?.message ?? "Validation failed.",
         issues: parseResult.error.issues,
       },
       { status: 400 }
