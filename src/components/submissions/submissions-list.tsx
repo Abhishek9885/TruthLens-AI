@@ -84,6 +84,13 @@ export function SubmissionsList({
 
   const getStatusBadge = (status: Submission["status"]) => {
     switch (status) {
+      case "approved":
+        return (
+          <Badge className="bg-success/15 text-success border-success/30">
+            <CheckCircle2 className="h-3 w-3 mr-1" />
+            Certified Approved
+          </Badge>
+        );
       case "completed":
         return (
           <Badge className="bg-success/10 text-success border-success/30">
@@ -98,17 +105,33 @@ export function SubmissionsList({
           </Badge>
         );
       case "in_review":
+      case "under_review":
+      case "pending_review":
         return (
           <Badge className="bg-warning/10 text-warning border-warning/30">
             <Eye className="h-3 w-3 mr-1" />
             In Review
           </Badge>
         );
+      case "flagged":
+        return (
+          <Badge className="bg-warning/15 text-warning border-warning/30">
+            <AlertTriangle className="h-3 w-3 mr-1" />
+            Flagged
+          </Badge>
+        );
+      case "needs_evidence":
+        return (
+          <Badge className="bg-blue-accent/15 text-blue-accent border-blue-accent/30">
+            Needs Evidence
+          </Badge>
+        );
+      case "rejected":
       case "failed":
         return (
           <Badge className="bg-danger/10 text-danger border-danger/30">
             <AlertTriangle className="h-3 w-3 mr-1" />
-            Failed
+            {status === "rejected" ? "Rejected" : "Failed"}
           </Badge>
         );
       default:
@@ -135,6 +158,7 @@ export function SubmissionsList({
             Human: Flagged
           </Badge>
         );
+      case "needs_evidence":
       case "needs_more_evidence":
         return (
           <Badge className="bg-blue-accent/10 text-blue-accent border-blue-accent/30">
@@ -325,7 +349,7 @@ export function SubmissionsList({
                       )}
 
                       {item.image_signed_url && (
-                        <div className="rounded-lg border border-border/50 bg-black/30 p-2 space-y-1.5">
+                        <div className="rounded-lg border border-border/50 bg-muted/70 dark:bg-black/30 p-2 space-y-1.5">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={item.image_signed_url}
@@ -414,6 +438,14 @@ export function SubmissionsList({
                                 Decision:{" "}
                                 {DECISION_LABELS[item.latest_review.decision]}
                               </p>
+                              {item.latest_review.final_verdict && (
+                                <p className="text-foreground font-medium">
+                                  Certified Verdict:{" "}
+                                  <span className="uppercase text-blue-glow">
+                                    {item.latest_review.final_verdict.replace(/_/g, " ")}
+                                  </span>
+                                </p>
+                              )}
                               <p className="text-muted-foreground break-all">
                                 Reviewer ID: {item.latest_review.reviewer_id}
                               </p>

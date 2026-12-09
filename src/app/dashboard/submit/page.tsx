@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Shield } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { SubmissionWorkspace } from "@/components/submissions/submission-workspace";
 import { SubmissionsList } from "@/components/submissions/submissions-list";
 import type {
@@ -106,10 +107,10 @@ export default function SubmitPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
             Submit Content
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -127,7 +128,9 @@ export default function SubmitPage() {
         </Badge>
       </div>
 
-      <SubmissionWorkspace onSubmitted={handleSubmitted} />
+      <ScrollReveal>
+        <SubmissionWorkspace onSubmitted={handleSubmitted} />
+      </ScrollReveal>
 
       {loadError && (
         <div className="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning">
@@ -136,15 +139,17 @@ export default function SubmitPage() {
         </div>
       )}
 
-      <SubmissionsList
-        submissions={submissions}
-        userRole={userRole}
-        scope={scope}
-        onScopeChange={handleScopeChange}
-        onDelete={handleDelete}
-        onAdminReview={handleAdminReview}
-        loading={loading}
-      />
+      <ScrollReveal delayMs={80}>
+        <SubmissionsList
+          submissions={submissions}
+          userRole={userRole}
+          scope={scope}
+          onScopeChange={handleScopeChange}
+          onDelete={handleDelete}
+          onAdminReview={handleAdminReview}
+          loading={loading}
+        />
+      </ScrollReveal>
     </div>
   );
 }

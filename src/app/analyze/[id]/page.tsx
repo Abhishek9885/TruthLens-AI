@@ -29,6 +29,10 @@ import {
   Scale,
   ShieldAlert,
   FileCheck2,
+  ShieldCheck,
+  UserCheck,
+  Clock,
+  ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,6 +58,7 @@ import type {
   VerificationVerdict,
   ClaimVerificationResult,
 } from "@/types/verification";
+import type { ReviewWorkspaceData } from "@/types/review";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -81,6 +86,10 @@ function AnalyzeContent({ params }: PageProps) {
   const [verifying, setVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [expandedClaimReport, setExpandedClaimReport] = useState<Record<string, boolean>>({});
+
+  // Human Editorial Review Certification state
+  const [reviewData, setReviewData] = useState<ReviewWorkspaceData | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const handleTriggerAnalysis = async () => {
     setAnalyzing(true);
@@ -204,6 +213,28 @@ function AnalyzeContent({ params }: PageProps) {
           }
         } catch {
           // ignore background verification fetch error
+        }
+
+        // Fetch human review certification status and current user role
+        try {
+          const [revRes, meRes] = await Promise.all([
+            fetch(`/api/reviews/${id}`),
+            fetch("/api/auth/me"),
+          ]);
+          if (!ignore && revRes.ok) {
+            const revJson = await revRes.json();
+            if (revJson?.success && revJson?.data) {
+              setReviewData(revJson.data as ReviewWorkspaceData);
+            }
+          }
+          if (!ignore && meRes.ok) {
+            const meJson = await meRes.json();
+            if (meJson?.profile?.role === "admin") {
+              setIsAdmin(true);
+            }
+          }
+        } catch {
+          // ignore background review/role fetch error
         }
       } catch (err) {
         if (!ignore) {
@@ -356,6 +387,58 @@ function AnalyzeContent({ params }: PageProps) {
     new Set(analysis?.claims.map((c) => c.category) ?? [])
   );
 
+  const metaHumanReview = (submission?.metadata as Record<string, unknown> | undefined)
+    ?.human_review as
+    | {
+        decision?: string;
+        final_verdict?: string;
+        notes?: string;
+        reviewed_at?: string;
+      }
+    | undefined;
+
+  const latestHistoryEntry =
+    reviewData?.reviewHistory && reviewData.reviewHistory.length > 0
+      ? reviewData.reviewHistory[reviewData.reviewHistory.length - 1]
+      : null;
+
+  const humanDecision =
+    reviewData?.report?.human_review_status &&
+    reviewData.report.human_review_status !== "pending_review" &&
+    reviewData.report.human_review_status !== "under_review"
+      ? reviewData.report.human_review_status
+      : latestHistoryEntry?.decision ||
+        metaHumanReview?.decision ||
+        (submission &&
+        ["approved", "flagged", "needs_evidence", "rejected"].includes(submission.status)
+          ? submission.status
+          : null);
+
+  const humanFinalVerdict =
+    reviewData?.report?.final_human_verdict ||
+    latestHistoryEntry?.final_verdict ||
+    metaHumanReview?.final_verdict ||
+    null;
+
+  const humanReviewerNotes =
+    reviewData?.report?.reviewer_notes ||
+    latestHistoryEntry?.notes ||
+    metaHumanReview?.notes ||
+    null;
+
+  const humanReviewedAt =
+    reviewData?.report?.reviewed_at ||
+    latestHistoryEntry?.created_at ||
+    metaHumanReview?.reviewed_at ||
+    null;
+
+  const humanReviewerName =
+    latestHistoryEntry?.reviewer?.full_name ||
+    latestHistoryEntry?.reviewer?.email ||
+    null;
+
+  const isHumanVerified = Boolean(humanDecision || humanFinalVerdict);
+
   return (
     <div className="min-h-screen bg-navy-950 text-foreground relative overflow-x-hidden">
       <div className="pointer-events-none fixed inset-0 bg-grid-navy opacity-25" />
@@ -465,86 +548,211 @@ function AnalyzeContent({ params }: PageProps) {
               </div>
             </div>
 
-            {/* Dynamic 4-Stage Pipeline Progress Tracker */}
+            {/* Dynamic 5-Stage Pipeline Progress Tracker */}
             <ScrollReveal>
               <SpotlightCard tilt={false} className="glass-panel rounded-2xl p-4">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {[
-                {
-                  label: "1. Content Ingested",
-                  sub: submission.submission_type.toUpperCase() + " validated",
-                  done: true,
-                  active: false,
-                  icon: FileCheck2,
-                },
-                {
-                  label: "2. Gemini Extraction",
-                  sub: analyzing
-                    ? "Extracting claims…"
-                    : analysis
-                    ? `${analysis.claims.length} claim(s) parsed`
-                    : "Ready to extract",
-                  done: Boolean(analysis),
-                  active: analyzing,
-                  icon: Sparkles,
-                },
-                {
-                  label: "3. Fact-Check Evidence",
-                  sub: retrievingEvidence
-                    ? "Searching Fact Check API…"
-                    : evidenceData
-                    ? `${evidenceData.totalEvidenceRetrieved} source(s) matched`
-                    : "Pending search",
-                  done: Boolean(evidenceData),
-                  active: retrievingEvidence,
-                  icon: Search,
-                },
-                {
-                  label: "4. Preliminary Report",
-                  sub: verifying
-                    ? "Synthesizing verdict…"
-                    : verificationData?.report
-                    ? "Pending human review"
-                    : "Ready after evidence",
-                  done: Boolean(verificationData?.report),
-                  active: verifying,
-                  icon: Scale,
-                },
-              ].map((stage) => {
-                const StageIcon = stage.icon;
-                return (
-                  <div
-                    key={stage.label}
-                    className={`rounded-xl border px-3.5 py-3 flex items-center gap-3 transition-all ${
-                      stage.active
-                        ? "border-blue-accent/60 bg-blue-accent/15 shadow-sm shadow-blue-accent/20"
-                        : stage.done
-                        ? "border-success/35 bg-success/10"
-                        : "border-border/50 bg-navy-900/60"
-                    }`}
-                  >
-                    <div
-                      className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        stage.active
-                          ? "bg-blue-accent/25 text-blue-glow animate-pulse"
-                          : stage.done
-                          ? "bg-success/20 text-success"
-                          : "bg-navy-800 text-muted-foreground"
-                      }`}
-                    >
-                      <StageIcon className="h-4 w-4" />
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                  {[
+                    {
+                      label: "1. Content Ingested",
+                      sub: submission.submission_type.toUpperCase() + " validated",
+                      done: true,
+                      active: false,
+                      icon: FileCheck2,
+                    },
+                    {
+                      label: "2. Gemini Extraction",
+                      sub: analyzing
+                        ? "Extracting claims…"
+                        : analysis
+                        ? `${analysis.claims.length} claim(s) parsed`
+                        : "Ready to extract",
+                      done: Boolean(analysis),
+                      active: analyzing,
+                      icon: Sparkles,
+                    },
+                    {
+                      label: "3. Fact-Check Evidence",
+                      sub: retrievingEvidence
+                        ? "Searching Fact Check API…"
+                        : evidenceData
+                        ? `${evidenceData.totalEvidenceRetrieved} source(s) matched`
+                        : "Pending search",
+                      done: Boolean(evidenceData),
+                      active: retrievingEvidence,
+                      icon: Search,
+                    },
+                    {
+                      label: "4. AI Synthesis",
+                      sub: verifying
+                        ? "Synthesizing verdict…"
+                        : verificationData?.report
+                        ? "Preliminary report ready"
+                        : "Ready after evidence",
+                      done: Boolean(verificationData?.report),
+                      active: verifying,
+                      icon: Scale,
+                    },
+                    {
+                      label: "5. Human Certification",
+                      sub: isHumanVerified
+                        ? `Status: ${String(humanDecision).replace(/_/g, " ")}`
+                        : "Awaiting human review",
+                      done: isHumanVerified,
+                      active: !isHumanVerified && Boolean(verificationData?.report),
+                      icon: ShieldCheck,
+                    },
+                  ].map((stage) => {
+                    const StageIcon = stage.icon;
+                    return (
+                      <div
+                        key={stage.label}
+                        className={`rounded-xl border px-3.5 py-3 flex items-center gap-3 transition-all ${
+                          stage.active
+                            ? "border-blue-accent/60 bg-blue-accent/15 shadow-sm shadow-blue-accent/20"
+                            : stage.done
+                            ? "border-success/35 bg-success/10"
+                            : "border-border/50 bg-navy-900/60"
+                        }`}
+                      >
+                        <div
+                          className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
+                            stage.active
+                              ? "bg-blue-accent/25 text-blue-glow animate-pulse"
+                              : stage.done
+                              ? "bg-success/20 text-success"
+                              : "bg-navy-800 text-muted-foreground"
+                          }`}
+                        >
+                          <StageIcon className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-foreground truncate">
+                            {stage.label}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground truncate capitalize">
+                            {stage.sub}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </SpotlightCard>
+            </ScrollReveal>
+
+            {/* Human Editorial Certification Status Card */}
+            <ScrollReveal delayMs={60}>
+              <SpotlightCard
+                tilt={false}
+                glowColor={
+                  humanDecision === "approved"
+                    ? "rgba(34, 197, 94, 0.16)"
+                    : "rgba(59, 130, 246, 0.16)"
+                }
+                className={`rounded-2xl border p-5 ${
+                  humanDecision === "approved"
+                    ? "glass-card border-success/40"
+                    : humanDecision === "rejected"
+                    ? "glass-card border-danger/40"
+                    : humanDecision === "flagged"
+                    ? "glass-card border-warning/40"
+                    : "glass-card border-border/60"
+                }`}
+              >
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="space-y-2 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <UserCheck className="h-4 w-4 text-blue-accent" />
+                        <span>Human Editorial Verification Status</span>
+                      </span>
+                      {humanDecision === "approved" && (
+                        <Badge className="bg-success/15 text-success border-success/30 text-xs font-semibold">
+                          <ShieldCheck className="h-3.5 w-3.5 mr-1" />
+                          Certified by Human Reviewer
+                        </Badge>
+                      )}
+                      {humanDecision === "flagged" && (
+                        <Badge className="bg-warning/15 text-warning border-warning/30 text-xs font-semibold">
+                          <AlertTriangle className="h-3.5 w-3.5 mr-1" />
+                          Flagged for Escalation
+                        </Badge>
+                      )}
+                      {(humanDecision === "needs_evidence" ||
+                        humanDecision === "needs_more_evidence") && (
+                        <Badge className="bg-blue-accent/15 text-blue-glow border-blue-accent/30 text-xs font-semibold">
+                          <Search className="h-3.5 w-3.5 mr-1" />
+                          Needs Additional Evidence
+                        </Badge>
+                      )}
+                      {humanDecision === "rejected" && (
+                        <Badge className="bg-danger/15 text-danger border-danger/30 text-xs font-semibold">
+                          <XCircle className="h-3.5 w-3.5 mr-1" />
+                          Rejected by Reviewer
+                        </Badge>
+                      )}
+                      {!isHumanVerified && (
+                        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 text-xs font-semibold">
+                          <Clock className="h-3.5 w-3.5 mr-1" />
+                          Pending Human Review
+                        </Badge>
+                      )}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-foreground truncate">
-                        {stage.label}
+
+                    {isHumanVerified ? (
+                      <div className="space-y-1.5 text-xs sm:text-sm">
+                        <div className="flex flex-wrap items-center gap-3">
+                          {humanFinalVerdict && (
+                            <div className="flex items-center gap-2">
+                              <span className="text-muted-foreground text-xs">
+                                Certified Final Verdict:
+                              </span>
+                              {getVerdictBadge(humanFinalVerdict)}
+                            </div>
+                          )}
+                          {humanReviewerName && (
+                            <span className="text-xs text-muted-foreground">
+                              Reviewer:{" "}
+                              <strong className="text-foreground">{humanReviewerName}</strong>
+                            </span>
+                          )}
+                          {humanReviewedAt && (
+                            <span className="text-xs text-muted-foreground">
+                              Reviewed: {new Date(humanReviewedAt).toLocaleString()}
+                            </span>
+                          )}
+                        </div>
+                        {humanReviewerNotes && (
+                          <p className="text-xs text-foreground/90 rounded-lg bg-muted/60 dark:bg-navy-950/60 border border-border/50 px-3 py-2">
+                            <span className="font-semibold text-muted-foreground">
+                              Editorial Notes:{" "}
+                            </span>
+                            {humanReviewerNotes}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        AI claim extraction and verification reasoning are preliminary only. An authorized editorial reviewer must inspect the evidence and certify the final verdict in the Admin Review Console.
                       </p>
-                      <p className="text-[11px] text-muted-foreground truncate">
-                        {stage.sub}
-                      </p>
-                    </div>
+                    )}
                   </div>
-                );
-              })}
+
+                  {isAdmin && (
+                    <Link href={`/admin/review/${id}`} className="shrink-0">
+                      <Button
+                        size="sm"
+                        className="gap-1.5 bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs shadow-md shadow-purple-500/20"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        <span>
+                          {isHumanVerified ? "Update Human Review" : "Certify in Admin Review"}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Button>
+                    </Link>
+                  )}
                 </div>
               </SpotlightCard>
             </ScrollReveal>
@@ -1674,7 +1882,11 @@ function AnalyzeContent({ params }: PageProps) {
 
                                   <div className="text-[10px] text-muted-foreground pt-1 flex items-center justify-between">
                                     <span>Claim UUID: {item.claimId}</span>
-                                    <span className="text-warning">Status: Pending Human Certification</span>
+                                    <span className={isHumanVerified ? "text-success font-semibold" : "text-warning"}>
+                                      {isHumanVerified
+                                        ? `Human Review: ${String(humanDecision).replace(/_/g, " ")}`
+                                        : "Status: Pending Human Certification"}
+                                    </span>
                                   </div>
                                 </div>
                               )}

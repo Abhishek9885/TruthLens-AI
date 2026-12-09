@@ -252,9 +252,11 @@ function ReviewWorkspaceContent({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-navy-950 text-foreground">
+    <div className="min-h-screen bg-navy-950 text-foreground relative overflow-x-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-grid-navy opacity-25" />
+
       {/* Top Header */}
-      <header className="sticky top-0 z-30 h-16 border-b border-border/50 bg-navy-950/80 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between">
+      <header className="sticky top-0 z-30 h-16 border-b border-border/50 bg-navy-950/85 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/admin">
             <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground text-xs">

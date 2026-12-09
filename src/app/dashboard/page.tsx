@@ -572,6 +572,13 @@ export default function DashboardPage() {
               const aiAssessment = meta?.ai_assessment as
                 | { verdict?: string; confidence_score?: number; summary?: string }
                 | undefined;
+              const metaHumanReview = meta?.human_review as
+                | { final_verdict?: string; decision?: string }
+                | undefined;
+              const humanCertifiedVerdict =
+                sub.latest_review?.final_verdict ||
+                metaHumanReview?.final_verdict ||
+                null;
               const progress = getStageProgress(sub);
 
               return (
@@ -607,7 +614,7 @@ export default function DashboardPage() {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-border/30">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 border-t lg:border-t-0 pt-3 lg:pt-0 border-border/30">
                       <div className="text-left lg:text-right space-y-1 text-xs">
                         <div className="flex items-center lg:justify-end gap-1.5">
                           <span className="text-muted-foreground text-[11px]">
@@ -615,6 +622,14 @@ export default function DashboardPage() {
                           </span>
                           {getVerdictBadge(aiAssessment?.verdict)}
                         </div>
+                        {humanCertifiedVerdict && (
+                          <div className="flex items-center lg:justify-end gap-1.5">
+                            <span className="text-muted-foreground text-[11px]">
+                              Human Certified:
+                            </span>
+                            {getVerdictBadge(humanCertifiedVerdict)}
+                          </div>
+                        )}
                         {typeof aiAssessment?.confidence_score === "number" && (
                           <p className="text-[11px] text-muted-foreground font-mono">
                             Confidence:{" "}
@@ -625,15 +640,29 @@ export default function DashboardPage() {
                         )}
                       </div>
 
-                      <Link href={`/analyze/${sub.id}`}>
-                        <Button
-                          size="sm"
-                          className="gap-1.5 text-xs bg-navy-800 hover:bg-blue-accent text-foreground hover:text-white border border-border/70 hover:border-blue-accent transition-colors"
-                        >
-                          <span>Open Workspace</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </Button>
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        {profile?.role === "admin" && (
+                          <Link href={`/admin/review/${sub.id}`}>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="gap-1.5 text-xs border-purple-500/40 text-purple-700 dark:text-purple-300 hover:bg-purple-500/15"
+                            >
+                              <ShieldCheck className="h-3 w-3" />
+                              <span>Review</span>
+                            </Button>
+                          </Link>
+                        )}
+                        <Link href={`/analyze/${sub.id}`}>
+                          <Button
+                            size="sm"
+                            className="gap-1.5 text-xs bg-navy-800 hover:bg-blue-accent text-foreground hover:text-white border border-border/70 hover:border-blue-accent transition-colors"
+                          >
+                            <span>Open Workspace</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
                   </div>
 

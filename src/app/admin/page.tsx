@@ -200,9 +200,11 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-navy-950 text-foreground">
+    <div className="min-h-screen bg-navy-950 text-foreground relative overflow-x-hidden">
+      <div className="pointer-events-none fixed inset-0 bg-grid-navy opacity-25" />
+
       {/* Header */}
-      <header className="sticky top-0 z-30 h-16 border-b border-border/50 bg-navy-950/80 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between">
+      <header className="sticky top-0 z-30 h-16 border-b border-border/50 bg-navy-950/85 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/dashboard" className="flex items-center gap-2">
             <Shield className="h-6 w-6 text-blue-accent" />
@@ -756,11 +758,10 @@ export default function AdminDashboardPage() {
                 </Card>
               ) : (
                 <div className="space-y-3">
-                  {data.reviewQueue.map((item: ReviewQueueItem) => (
-                    <Card
-                      key={item.id}
-                      className="bg-navy-900/70 border-border/60 hover:border-border/90 transition-all p-4 space-y-3"
-                    >
+                  {data.reviewQueue.map((item: ReviewQueueItem, idx: number) => (
+                    <ScrollReveal key={item.id} delayMs={Math.min(idx * 50, 250)}>
+                      <SpotlightCard tilt={false} className="rounded-xl">
+                        <Card className="bg-navy-900/70 border-border/60 hover:border-blue-accent/45 transition-colors p-4 space-y-3">
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         {/* Left Info: Type, Title, Submitter */}
                         <div className="space-y-1.5 flex-1 min-w-0">
@@ -814,13 +815,16 @@ export default function AdminDashboardPage() {
                           </Link>
                         </div>
                       </div>
-                    </Card>
+                        </Card>
+                      </SpotlightCard>
+                    </ScrollReveal>
                   ))}
                 </div>
               )}
             </div>
 
             {/* 4. Recent Platform Audit Activity */}
+            <ScrollReveal delayMs={100}>
             <Card className="bg-navy-900/70 border-border/60">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -872,6 +876,7 @@ export default function AdminDashboardPage() {
                 )}
               </CardContent>
             </Card>
+            </ScrollReveal>
           </>
         )}
       </main>

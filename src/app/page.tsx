@@ -17,6 +17,7 @@ import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { InteractivePipelinePreview } from "@/components/landing/interactive-pipeline-preview";
+import { SecurityShowcaseTabs } from "@/components/landing/security-showcase-tabs";
 
 const features = [
   {
@@ -67,9 +68,10 @@ const architectureHighlights = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-navy-950 text-foreground relative overflow-x-hidden">
-      {/* Ambient grid + radial background */}
+      {/* Ambient grid + floating radial blobs */}
       <div className="pointer-events-none fixed inset-0 bg-grid-navy opacity-45" />
       <div className="pointer-events-none fixed -top-40 left-1/2 -translate-x-1/2 h-[480px] w-[780px] rounded-full bg-blue-accent/15 blur-[130px] animate-pulse-glow" />
+      <div className="pointer-events-none fixed top-1/3 -right-32 h-[320px] w-[320px] rounded-full bg-cyan-accent/10 blur-[110px] animate-float-slow" />
 
       {/* Navigation */}
       <nav className="border-b border-border/50 bg-navy-950/80 backdrop-blur-xl sticky top-0 z-40">
@@ -291,6 +293,23 @@ export default function LandingPage() {
               </ScrollReveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Interactive Security & Governance Showcase */}
+      <section className="relative py-20 border-t border-border/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <ScrollReveal className="text-center">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">
+              Security &amp; Epistemic Guardrails Under the Hood
+            </h2>
+            <p className="mt-3 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
+              Inspect how TruthLens AI defends every stage—from URL fetching and image uploads to human certification.
+            </p>
+          </ScrollReveal>
+          <ScrollReveal delayMs={100}>
+            <SecurityShowcaseTabs />
+          </ScrollReveal>
         </div>
       </section>
 
