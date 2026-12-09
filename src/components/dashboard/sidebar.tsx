@@ -119,7 +119,7 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
         {/* Admin Navigation Section */}
         {profile?.role === "admin" && (
           <div className="pt-2">
-            <div className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-purple-400">
+            <div className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-purple-700 dark:text-purple-400">
               Admin Governance
             </div>
             <Link
@@ -128,11 +128,11 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all border",
                 pathname.startsWith("/admin")
-                  ? "bg-purple-500/20 text-purple-200 border-purple-500/40"
-                  : "text-purple-300/85 hover:text-purple-200 hover:bg-purple-500/10 border-purple-500/20"
+                  ? "bg-purple-500/20 text-purple-900 dark:text-purple-200 border-purple-500/40"
+                  : "text-purple-700 dark:text-purple-300/85 hover:text-purple-900 dark:hover:text-purple-200 hover:bg-purple-500/10 border-purple-500/25"
               )}
             >
-              <ShieldCheck className="h-4 w-4 text-purple-400 shrink-0" />
+              <ShieldCheck className="h-4 w-4 text-purple-700 dark:text-purple-400 shrink-0" />
               <span>Admin Review Console</span>
             </Link>
           </div>

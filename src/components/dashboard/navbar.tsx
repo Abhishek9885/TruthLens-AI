@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile, Submission } from "@/types/database";
 
@@ -115,8 +116,10 @@ export function DashboardNavbar({ onMenuClick }: DashboardNavbarProps) {
           </form>
         </div>
 
-        {/* Right: role badge + notifications + profile */}
+        {/* Right: theme toggle + role badge + notifications + profile */}
         <div className="flex items-center gap-2 shrink-0">
+          <ThemeToggle />
+
           {profile && (
             <Badge
               variant="outline"

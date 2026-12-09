@@ -31,6 +31,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { ReviewWorkspaceData, ReviewActionDecision } from "@/types/review";
 import type { VerificationVerdict } from "@/types/verification";
 
@@ -274,6 +275,7 @@ function ReviewWorkspaceContent({ params }: PageProps) {
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link href={`/analyze/${id}`} target="_blank">
             <Button size="sm" variant="outline" className="gap-1.5 text-xs border-border/60">
               <span>View Analysis</span>
@@ -393,7 +395,7 @@ function ReviewWorkspaceContent({ params }: PageProps) {
                 <CardContent className="space-y-3 text-xs">
                   {workspace.submission.signedImageUrl ? (
                     <div className="space-y-2">
-                      <div className="rounded-lg overflow-hidden border border-border/40 max-h-56 bg-black/30 flex items-center justify-center">
+                      <div className="rounded-lg overflow-hidden border border-border/40 max-h-56 bg-muted/70 dark:bg-black/30 flex items-center justify-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={workspace.submission.signedImageUrl}

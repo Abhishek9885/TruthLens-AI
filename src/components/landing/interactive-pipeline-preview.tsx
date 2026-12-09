@@ -273,7 +273,7 @@ export function InteractivePipelinePreview() {
         {activeStep === 1 && (
           <div className="space-y-3 animate-fade-up">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <Badge className="bg-purple-500/15 text-purple-300 border-purple-500/30 font-mono text-[11px]">
+              <Badge className="bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30 font-mono text-[11px]">
                 Gemini Claim & Entity Extraction (Zod Validated)
               </Badge>
               <span className="text-[11px] text-muted-foreground">
@@ -307,7 +307,7 @@ export function InteractivePipelinePreview() {
         {activeStep === 2 && (
           <div className="space-y-3 animate-fade-up">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <Badge className="bg-cyan-500/15 text-cyan-300 border-cyan-500/30 font-mono text-[11px]">
+              <Badge className="bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30 font-mono text-[11px]">
                 Evidence Retrieval & Deduplication
               </Badge>
               <span className="text-[11px] text-muted-foreground">
@@ -345,7 +345,7 @@ export function InteractivePipelinePreview() {
         {activeStep === 3 && (
           <div className="space-y-3 animate-fade-up">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <Badge className="bg-amber-500/15 text-amber-300 border-amber-500/30 font-mono text-[11px]">
+              <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-mono text-[11px]">
                 Preliminary AI Verdict + Human Certification Gate
               </Badge>
               <span className="text-[11px] text-muted-foreground">
@@ -357,7 +357,7 @@ export function InteractivePipelinePreview() {
                 <span className="text-sm font-semibold text-foreground">
                   {scenario.preliminaryVerdict.label}
                 </span>
-                <Badge variant="outline" className="border-purple-500/40 text-purple-300 text-[10px]">
+                <Badge variant="outline" className="border-purple-500/40 text-purple-700 dark:text-purple-300 text-[10px]">
                   Evidence Inspection Required
                 </Badge>
               </div>

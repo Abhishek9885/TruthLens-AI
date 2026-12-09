@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { InteractivePipelinePreview } from "@/components/landing/interactive-pipeline-preview";
 
 const features = [
@@ -102,7 +103,8 @@ export default function LandingPage() {
                 Workflow
               </a>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <ThemeToggle />
               <Link href="/login">
                 <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                   Sign In

@@ -229,7 +229,7 @@ export default function DashboardPage() {
         );
       case "partially_true":
         return (
-          <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30 font-medium text-[11px]">
+          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 font-medium text-[11px]">
             <Scale className="h-3 w-3 mr-1" />
             Partially True
           </Badge>
@@ -277,7 +277,7 @@ export default function DashboardPage() {
         );
       case "under_review":
         return (
-          <Badge className="bg-cyan-500/15 text-cyan-400 border-cyan-500/30 font-semibold text-[11px]">
+          <Badge className="bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/30 font-semibold text-[11px]">
             <Clock className="h-3 w-3 mr-1 animate-pulse" />
             Under Editorial Review
           </Badge>
@@ -293,7 +293,7 @@ export default function DashboardPage() {
       case "pending_review":
       default:
         return (
-          <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30 font-semibold text-[11px]">
+          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 font-semibold text-[11px]">
             <Clock className="h-3 w-3 mr-1" />
             Pending Human Review
           </Badge>
@@ -303,8 +303,8 @@ export default function DashboardPage() {
 
   const getTypeIcon = (type: string) => {
     if (type === "url") return <Link2 className="h-3.5 w-3.5 text-blue-glow" />;
-    if (type === "image") return <ImageIcon className="h-3.5 w-3.5 text-cyan-400" />;
-    return <FileText className="h-3.5 w-3.5 text-purple-300" />;
+    if (type === "image") return <ImageIcon className="h-3.5 w-3.5 text-cyan-700 dark:text-cyan-400" />;
+    return <FileText className="h-3.5 w-3.5 text-purple-700 dark:text-purple-300" />;
   };
 
   const getStageProgress = (sub: Submission) => {
@@ -372,13 +372,13 @@ export default function DashboardPage() {
         <div className="glass-panel rounded-2xl border border-purple-500/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             <div className="flex items-center justify-center h-10 w-10 rounded-xl bg-purple-500/20 border border-purple-500/30 shrink-0">
-              <Shield className="h-5 w-5 text-purple-300" />
+              <Shield className="h-5 w-5 text-purple-700 dark:text-purple-300" />
             </div>
             <div>
-              <p className="font-semibold text-purple-200 text-sm">
+              <p className="font-semibold text-purple-900 dark:text-purple-200 text-sm">
                 Administrator Privileges Active
               </p>
-              <p className="text-xs text-purple-300/80">
+              <p className="text-xs text-purple-700 dark:text-purple-300/80">
                 Inspect all user submissions, certify evidence, and manage editorial verdicts in the Admin Review Console.
               </p>
             </div>
@@ -511,7 +511,7 @@ export default function DashboardPage() {
                 className={cn(
                   "px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer",
                   statusFilter === item.key
-                    ? "bg-cyan-500/15 text-cyan-300 border-cyan-500/40"
+                    ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/40"
                     : "bg-navy-900/60 text-muted-foreground border-border/50 hover:text-foreground"
                 )}
               >

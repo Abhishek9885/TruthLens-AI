@@ -19,6 +19,8 @@ export const metadata: Metadata = {
     "AI-Assisted Election Information Verification Platform. Detect misinformation, verify claims, and protect electoral integrity.",
 };
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem('truthlens-theme');var r=document.documentElement;if(t==='light'){r.classList.remove('dark');r.style.colorScheme='light';}else{r.classList.add('dark');r.style.colorScheme='dark';}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: {
@@ -28,7 +30,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <DynamicChrome />
         {children}

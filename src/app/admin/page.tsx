@@ -34,6 +34,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { AdminDashboardData, ReviewQueueItem } from "@/types/review";
 
 export default function AdminDashboardPage() {
@@ -211,7 +212,7 @@ export default function AdminDashboardPage() {
           </Link>
           <Separator orientation="vertical" className="h-5 bg-border/50 hidden sm:block" />
           <div className="flex items-center gap-2">
-            <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/40 text-xs font-mono">
+            <Badge className="bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/40 text-xs font-mono">
               Admin Workspace
             </Badge>
             <span className="text-xs text-muted-foreground hidden md:inline">
@@ -220,7 +221,8 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <ThemeToggle />
           <Button
             size="sm"
             variant="outline"
@@ -295,10 +297,10 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-amber-400 block font-mono">
+                <span className="text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-400 block font-mono">
                   Pending AI
                 </span>
-                <span className="text-2xl font-bold text-amber-400">{data.stats.pendingSubmissions}</span>
+                <span className="text-2xl font-bold text-amber-700 dark:text-amber-400">{data.stats.pendingSubmissions}</span>
               </div>
 
               <div className="rounded-lg border border-blue-accent/30 bg-blue-accent/5 p-3 space-y-1">
@@ -309,10 +311,10 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-3 space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-cyan-400 block font-mono">
+                <span className="text-[10px] uppercase tracking-wider text-cyan-700 dark:text-cyan-400 block font-mono">
                   Review Queue
                 </span>
-                <span className="text-2xl font-bold text-cyan-400">{data.stats.awaitingHumanReview}</span>
+                <span className="text-2xl font-bold text-cyan-700 dark:text-cyan-400">{data.stats.awaitingHumanReview}</span>
               </div>
 
               <div className="rounded-lg border border-success/30 bg-success/5 p-3 space-y-1">
@@ -337,10 +339,10 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="rounded-lg border border-purple-500/30 bg-purple-500/5 p-3 space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-purple-300 block font-mono">
+                <span className="text-[10px] uppercase tracking-wider text-purple-700 dark:text-purple-300 block font-mono">
                   Active Users
                 </span>
-                <span className="text-2xl font-bold text-purple-300">{data.stats.totalRegisteredUsers}</span>
+                <span className="text-2xl font-bold text-purple-700 dark:text-purple-300">{data.stats.totalRegisteredUsers}</span>
               </div>
               </div>
             </ScrollReveal>
@@ -445,7 +447,7 @@ export default function AdminDashboardPage() {
                     {/* Partially True */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-muted-foreground">
-                        <span className="text-amber-400 font-medium flex items-center gap-1">
+                        <span className="text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1">
                           <Scale className="h-3 w-3" /> Partially True / Disputed
                         </span>
                         <span className="font-mono text-foreground font-semibold">
@@ -502,10 +504,10 @@ export default function AdminDashboardPage() {
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                      <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                       <span>Certified Human Verdicts</span>
                     </CardTitle>
-                    <Badge variant="outline" className="text-[10px] font-mono border-emerald-500/30 text-emerald-400">
+                    <Badge variant="outline" className="text-[10px] font-mono border-emerald-500/30 text-emerald-700 dark:text-emerald-400">
                       Editorial Review
                     </Badge>
                   </div>
@@ -593,7 +595,7 @@ export default function AdminDashboardPage() {
                     {/* Partially True */}
                     <div className="space-y-1">
                       <div className="flex justify-between text-muted-foreground">
-                        <span className="text-amber-400 font-medium flex items-center gap-1">
+                        <span className="text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1">
                           <Scale className="h-3 w-3" /> Certified Partially True
                         </span>
                         <span className="font-mono text-foreground font-semibold">
@@ -804,7 +806,7 @@ export default function AdminDashboardPage() {
                           <Link href={`/admin/review/${item.submissionId}`}>
                             <Button
                               size="sm"
-                              className="gap-1.5 bg-blue-accent hover:bg-blue-accent/90 text-navy-950 font-semibold text-xs"
+                              className="gap-1.5 bg-blue-accent hover:bg-blue-accent/90 text-white font-semibold text-xs"
                             >
                               <span>Open Review</span>
                               <ArrowRight className="h-3.5 w-3.5" />

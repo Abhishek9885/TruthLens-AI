@@ -42,6 +42,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { ScrollReveal } from "@/components/ui/scroll-reveal";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { GeminiAnalysisResponse, ExtractedClaim } from "@/types/claim-analysis";
 import type { Submission } from "@/types/database";
 import type {
@@ -247,13 +248,13 @@ function AnalyzeContent({ params }: PageProps) {
         );
       case "prediction":
         return (
-          <Badge className="bg-purple-500/10 text-purple-400 border-purple-500/30">
+          <Badge className="bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30">
             Speculative Prediction
           </Badge>
         );
       case "satire":
         return (
-          <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/30">
+          <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30">
             Satire / Parody
           </Badge>
         );
@@ -330,7 +331,7 @@ function AnalyzeContent({ params }: PageProps) {
         );
       case "partially_true":
         return (
-          <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30 font-semibold px-2.5 py-0.5 text-xs">
+          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 font-semibold px-2.5 py-0.5 text-xs">
             <Scale className="h-3.5 w-3.5 mr-1" />
             Partially True
           </Badge>
@@ -381,6 +382,7 @@ function AnalyzeContent({ params }: PageProps) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           <Link href="/dashboard/submit" className="hidden sm:inline-block">
             <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground">
               New Submission
@@ -1161,7 +1163,7 @@ function AnalyzeContent({ params }: PageProps) {
 
                                       {/* Expandable Technical Metadata */}
                                       {isExpanded && (
-                                        <div className="pt-2 text-[11px] font-mono text-muted-foreground bg-black/20 p-2.5 rounded border border-border/40 space-y-1">
+                                        <div className="pt-2 text-[11px] font-mono text-muted-foreground bg-muted/70 dark:bg-black/20 p-2.5 rounded border border-border/40 space-y-1">
                                           <p>
                                             <span className="text-foreground/80">Canonical URL:</span>{" "}
                                             {(item.metadata.normalizedUrl as string) || item.sourceUrl}
@@ -1645,7 +1647,7 @@ function AnalyzeContent({ params }: PageProps) {
                               {isExpanded && (
                                 <div className="pt-2 border-t border-border/30 space-y-3 font-mono text-[11px]">
                                   {item.limitations && item.limitations.length > 0 && (
-                                    <div className="p-2.5 rounded bg-black/20 border border-border/40 space-y-1">
+                                    <div className="p-2.5 rounded bg-muted/70 dark:bg-black/20 border border-border/40 space-y-1">
                                       <span className="text-warning font-semibold block">
                                         Evidence Limitations &amp; Caveats:
                                       </span>
@@ -1658,7 +1660,7 @@ function AnalyzeContent({ params }: PageProps) {
                                   )}
 
                                   {item.missingInformation && item.missingInformation.length > 0 && (
-                                    <div className="p-2.5 rounded bg-black/20 border border-border/40 space-y-1">
+                                    <div className="p-2.5 rounded bg-muted/70 dark:bg-black/20 border border-border/40 space-y-1">
                                       <span className="text-blue-accent font-semibold block">
                                         Information Gaps / Missing Context:
                                       </span>
