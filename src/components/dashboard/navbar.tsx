@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -140,38 +141,43 @@ export function DashboardNavbar({ onMenuClick }: DashboardNavbarProps) {
               )}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-72">
-              <DropdownMenuLabel className="text-xs font-semibold">
-                Recent Submission Updates
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {recentSubmissions.length === 0 ? (
-                <div className="px-3 py-4 text-xs text-muted-foreground text-center">
-                  No submissions recorded yet.
-                </div>
-              ) : (
-                recentSubmissions.map((item) => (
-                  <DropdownMenuItem
-                    key={item.id}
-                    onClick={() => router.push(`/analyze/${item.id}`)}
-                    className="flex items-center justify-between gap-2 cursor-pointer"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium truncate">
-                        {item.title || item.source_url || "Submission"}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground capitalize">
-                        Status: {item.status.replace(/_/g, " ")}
-                      </p>
-                    </div>
-                    <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
-                  </DropdownMenuItem>
-                ))
-              )}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="text-xs font-semibold">
+                  Recent Submission Updates
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {recentSubmissions.length === 0 ? (
+                  <div className="px-3 py-4 text-xs text-muted-foreground text-center">
+                    No submissions recorded yet.
+                  </div>
+                ) : (
+                  recentSubmissions.map((item) => (
+                    <DropdownMenuItem
+                      key={item.id}
+                      onClick={() => router.push(`/analyze/${item.id}`)}
+                      className="flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium truncate">
+                          {item.title || item.source_url || "Submission"}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground capitalize">
+                          Status: {item.status.replace(/_/g, " ")}
+                        </p>
+                      </div>
+                      <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                    </DropdownMenuItem>
+                  ))
+                )}
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center justify-center rounded-full h-9 w-9 hover:bg-muted transition-colors cursor-pointer outline-none">
+            <DropdownMenuTrigger
+              aria-label="Account menu"
+              className="flex items-center justify-center rounded-full h-9 w-9 hover:bg-muted transition-colors cursor-pointer outline-none"
+            >
               <Avatar className="h-8 w-8">
                 <AvatarFallback className="bg-blue-accent/20 text-blue-glow text-sm font-semibold">
                   {initials}
@@ -179,18 +185,20 @@ export function DashboardNavbar({ onMenuClick }: DashboardNavbarProps) {
               </Avatar>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">
-                    {profile?.full_name || "Authenticated User"}
-                  </p>
-                  {profile?.email && (
-                    <p className="text-xs leading-none text-muted-foreground truncate">
-                      {profile.email}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                      {profile?.full_name || "Authenticated User"}
                     </p>
-                  )}
-                </div>
-              </DropdownMenuLabel>
+                    {profile?.email && (
+                      <p className="text-xs leading-none text-muted-foreground truncate">
+                        {profile.email}
+                      </p>
+                    )}
+                  </div>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => router.push("/dashboard/submit")}>
                 Submit Content
